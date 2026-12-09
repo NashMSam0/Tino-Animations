@@ -1,0 +1,11 @@
+.account-page{min-height:64vh;display:grid;place-items:center;padding:clamp(2rem,7vw,6rem) 1.25rem;background:linear-gradient(145deg,#fbf7ef,#f2e9db)}
+.account-card{width:min(100%,34rem);padding:clamp(1.5rem,5vw,3rem);border:1px solid #e7d9c5;border-radius:1.5rem;background:#fffdf8;box-shadow:0 1.5rem 4rem #39232312}
+.account-card h1{margin:.7rem 0;font:600 clamp(2.3rem,6vw,3.4rem)/1.05 Georgia,serif;color:#29213e}
+.account-intro{color:#685f5b;line-height:1.65}.account-card form{display:grid;gap:1rem;margin-top:1.75rem}
+.account-card label{display:grid;gap:.45rem;font-weight:650;color:#392d35}.account-card input{width:100%;padding:.85rem 1rem;border:1px solid #d9cdbd;border-radius:.7rem;background:white;color:#29213e;font:inherit}
+.account-card input:focus{outline:3px solid #dba92c55;border-color:#a6741e}.account-card form small{color:#756b65;line-height:1.5}
+.account-card .primary{justify-content:center;width:100%;border:0;cursor:pointer;font:inherit}.account-card button:disabled{opacity:.65;cursor:wait}
+.account-error{padding:.8rem 1rem;border-radius:.6rem;background:#fff0ed;color:#8b2f23;line-height:1.5}
+.account-switch{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-top:1.5rem;color:#685f5b}
+.account-switch .text-link,.account-actions .secondary{border:0;background:none;cursor:pointer;font:inherit;color:#652e32;text-decoration:underline;text-underline-offset:.2em}
+.account-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}.account-actions .primary{width:auto}
