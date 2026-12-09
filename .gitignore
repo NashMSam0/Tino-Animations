@@ -16,6 +16,7 @@ frontend/.npm-cache/
 frontend/.npm-logs/
 frontend/dist/
 dist/
+backend/src/Tino.Api/BookMedia/
 *.zip
 
 # Local developer connection settings

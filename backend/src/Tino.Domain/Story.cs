@@ -8,6 +8,7 @@ public sealed class Story
     public string Slug { get; private set; } = "";
     public string Synopsis { get; private set; } = "";
     public bool IsPublished { get; private set; }
+    public bool IsForSale { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
 
     public static Story CreateDraft(string title, string slug, string synopsis)
@@ -28,4 +29,6 @@ public sealed class Story
     // Publication workflow is not exposed through HTTP until editor authorisation exists.
     public void Publish() => IsPublished = true;
     public void Archive() => IsPublished = false;
+    public void EnableSales() => IsForSale = true;
+    public void DisableSales() => IsForSale = false;
 }
