@@ -7,94 +7,54 @@
 }
 @if(section()==='home'||section()==='explore'||section()==='library'){
 <section class="collection">
-<div class="section-heading"><div><div class="eyebrow">{{section()=== 'library'?'YOUR PURCHASES & MEMBERSHIP':'A LITTLE DISCOVERY GOES A LONG WAY'}}</div><h2>{{section()=== 'library'?'Your books are waiting.':section()=== 'explore'?'Find a story that finds you.':'Your next chapter starts here.'}}</h2></div>@if(section()==='home'){<a class="text-link" routerLink="/explore">Explore all books â†’</a>}</div>
-@if(section()!=='home'){<label class="search"><span>âŒ•</span><input type="search" [value]="store.query()" (input)="search($event)" placeholder="Search stories, themes, or keywords" aria-label="Search stories"></label>}
-<div class="collection-status"><span>{{section()==='library'?'Your account purchases and membership':store.status()}}</span>@if(section()!=='library'){<button (click)="store.refresh()">Retry connection â†’</button>}</div>
-<div class="cards">@for(story of filtered();track story.id){<article class="story-card"><a class="cover cover-art-card" [class]="'cover cover-art-card '+story.theme" [routerLink]="['/story',story.slug]" [attr.aria-label]="story.title+' book cover'">@if(store.coverImage(story.id)){<img class="cover-art-image" [src]="store.coverImage(story.id)" [alt]="('Illustrated cover of '+story.title)">}@else{<div class="cover-art-fallback"><span>AFRICAN IMAGINATION LIBRARY</span><strong>{{story.title}}</strong></div>}@if(!store.coverImage(story.id)){<div class="cover-art-title"><small>AFRICAN IMAGINATION LIBRARY</small><h3>{{story.title}}</h3><span>STORIES TO SPARK IMAGINATION</span></div>}</a><div class="card-info"><div><span class="tag">{{story.tag}}</span><h3><a [routerLink]="['/story',story.slug]">{{story.title}}</a></h3><small>{{story.id==='tawanda-story'?'2-page preview Â· picture, text & audio':story.id==='debt-ocean'?'17 pages Â· picture, text & audio':story.id==='gold-diamonds'?'Page 1 preview Â· more pages needed':'Published catalogue entry'}}</small>@if(story.id==='tawanda-story'){<div class="card-buy-row">@if(store.hasAccess(story.id)){<a class="text-link" [routerLink]="['/read',story.slug]">Read full book</a>}@else{<span>Price to be announced</span><button class="add-cart" (click)="store.addToCart(story.id)">Add to cart</button>}</div>}</div><button class="save" [class.saved]="store.saved().includes(story.id)" (click)="store.toggle(story.id)" [attr.aria-label]="(store.saved().includes(story.id)?'Remove ':'Save ')+story.title" [attr.aria-pressed]="store.saved().includes(story.id)">{{store.saved().includes(story.id)?'âœ“':'+'}}</button></div></article>}@empty{<div class="empty"><h3>{{section()==='library'?'No books unlocked yet.':'No matching stories yet.'}}</h3><p>{{section()==='library'?'Your purchases will appear here after you sign in.':'Try another title or theme.'}}</p><a routerLink="/explore" class="primary">Explore books</a></div>}</div>
+<div class="section-heading"><div><div class="eyebrow">{{section()=== 'library'?'YOUR PURCHASES & MEMBERSHIP':'A LITTLE DISCOVERY GOES A LONG WAY'}}</div><h2>{{section()=== 'library'?'Your books are waiting.':section()=== 'explore'?'Find a story that finds you.':'Your next chapter starts here.'}}</h2></div>@if(section()==='home'){<a class="text-link" routerLink="/explore">Explore all books </a>}</div>
+@if(section()!=='home'){<label class="search"><span>?</span><input type="search" [value]="store.query()" (input)="search($event)" placeholder="Search stories, themes, or keywords" aria-label="Search stories"></label>}
+<div class="collection-status"><span>{{section()==='library'?'Your account purchases and membership':store.status()}}</span>@if(section()!=='library'){<button (click)="store.refresh()">Retry connection </button>}</div>
+<div class="cards">@for(story of filtered();track story.id){<article class="story-card"><a class="cover cover-art-card" [class]="'cover cover-art-card '+story.theme" [routerLink]="['/story',story.slug]" [attr.aria-label]="story.title+' book cover'">@if(store.coverImage(story.id)){<img class="cover-art-image" [src]="store.coverImage(story.id)" [alt]="('Illustrated cover of '+story.title)">}@else{<div class="cover-art-fallback"><span>AFRICAN IMAGINATION LIBRARY</span><strong>{{story.title}}</strong></div>}@if(!store.coverImage(story.id)){<div class="cover-art-title"><small>AFRICAN IMAGINATION LIBRARY</small><h3>{{story.title}}</h3><span>STORIES TO SPARK IMAGINATION</span></div>}</a><div class="card-info"><div><span class="tag">{{story.tag}}</span><h3><a [routerLink]="['/story',story.slug]">{{story.title}}</a></h3><small>{{story.id==='tawanda-story'?'2-page preview ï¿½ picture, text & audio':story.id==='debt-ocean'?'17 pages ï¿½ picture, text & audio':story.id==='gold-diamonds'?'Page 1 preview ï¿½ more pages needed':'Published catalogue entry'}}</small>@if(story.id==='tawanda-story'){<div class="card-buy-row">@if(store.hasAccess(story.id)){<a class="text-link" [routerLink]="['/read',story.slug]">Read full book</a>}@else{<span>Price to be announced</span><button class="add-cart" (click)="store.addToCart(story.id)">Add to cart</button>}</div>}</div><button class="save" [class.saved]="store.saved().includes(story.id)" (click)="store.toggle(story.id)" [attr.aria-label]="(store.saved().includes(story.id)?'Remove ':'Save ')+story.title" [attr.aria-pressed]="store.saved().includes(story.id)">{{store.saved().includes(story.id)?'ï¿½':'+'}}</button></div></article>}@empty{<div class="empty"><h3>{{section()==='library'?'No books unlocked yet.':'No matching stories yet.'}}</h3><p>{{section()==='library'?'Your purchases will appear here after you sign in.':'Try another title or theme.'}}</p><a routerLink="/explore" class="primary">Explore books</a></div>}</div>
 </section>
 @if(section()==='home'){<section class="mission"><div class="eyebrow">OUR VISION &amp; MISSION</div><h2>Inspire curious, confident readers.<br><em>Help every child imagine more.</em></h2><p>We create stories that entertain, teach, preserve culture and invite children to dream. We want every child to see themselves in a story and discover the beauty and possibility of the wider world.</p><div class="value-list" aria-label="Our values"><span>Imagination</span><span>African identity</span><span>Learning</span><span>Inclusion</span><span>Curiosity</span><span>Courage, kindness and friendship</span></div><span class="mission-mark" aria-hidden="true">&#10022;</span></section>}
 }
 @if(section()==='cart'){
 <section class="commerce-page"><div class="eyebrow">YOUR CART</div><h1>Books you chose.</h1><p class="commerce-intro">Review your cart. Checkout will be available once payment setup is complete.</p>
-@if(cartItems().length){<div class="cart-layout"><div class="cart-list">@for(book of cartItems();track book.id){<article class="cart-item"><img class="mini-cover-art" [src]="store.coverImage(book.id)" [alt]="book.title+' cover illustration'"><div class="cart-item-copy"><h2>{{book.title}}</h2><p>Digital illustrated storybook</p><strong>Price to be announced</strong><button class="text-link" (click)="store.removeFromCart(book.id)">Remove</button></div></article>}</div><aside class="cart-summary"><span class="eyebrow">ORDER SUMMARY</span><div><span>Items</span><strong>{{cartItems().length}}</strong></div><div><span>Total</span><strong>Price to be announced</strong></div><button class="primary" [disabled]="true">Checkout unavailable</button><small>Payment provider setup is pending.</small></aside></div>}@else{<div class="commerce-empty"><div class="coming-symbol">â–±</div><h2>Your cart is empty.</h2><p>Choose a book to add it to your cart.</p><a class="primary" routerLink="/explore">Browse books</a></div>}
+@if(cartItems().length){<div class="cart-layout"><div class="cart-list">@for(book of cartItems();track book.id){<article class="cart-item"><img class="mini-cover-art" [src]="store.coverImage(book.id)" [alt]="book.title+' cover illustration'"><div class="cart-item-copy"><h2>{{book.title}}</h2><p>Digital illustrated storybook</p><strong>Price to be announced</strong><button class="text-link" (click)="store.removeFromCart(book.id)">Remove</button></div></article>}</div><aside class="cart-summary"><span class="eyebrow">ORDER SUMMARY</span><div><span>Items</span><strong>{{cartItems().length}}</strong></div><div><span>Total</span><strong>Price to be announced</strong></div><button class="primary" [disabled]="true">Checkout unavailable</button><small>Payment provider setup is pending.</small></aside></div>}@else{<div class="commerce-empty"><div class="coming-symbol">?</div><h2>Your cart is empty.</h2><p>Choose a book to add it to your cart.</p><a class="primary" routerLink="/explore">Browse books</a></div>}
 </section>
 }
 @if(section()==='membership'){
 <section class="commerce-page membership-page"><div class="eyebrow">AFRICAN IMAGINATION LIBRARY MEMBERSHIP</div><h1>One membership.<br><em>A whole library.</em></h1><p class="commerce-intro">Subscriptions will open full-book access across the published catalogue.</p><div class="availability"><strong>Membership checkout is being prepared</strong><p>We are connecting payment processing and subscription management. No plan will activate and no payment will be taken until checkout is live.</p></div><a class="secondary" routerLink="/account">Create an account or sign in</a></section>
 }
-@if(sec^tïËh‘éì¶»§q«^w.md), including the demo-only frontend paths and production gates.
-
-Implemented: Angular PWA experience, audio narration, animated story pages, ASP.NET Core API foundation, Swagger/OpenAPI (development only), liveness/readiness, published catalogue endpoints, SQL Server EF model and migrations. Every readable title has a text-only edition alongside its illustrated reader, and a browser-voiced audio edition driven by the same text. The supplied 17-page book *The Debt Deeper Than an Ocean* is a real illustrated catalogue title with its own composed cover, free preview and full reader.
-
-On `staging`, the backend has ASP.NET Core Identity cookie accounts, subscription and purchase records, entitlement checks and a Stripe Checkout implementation. The Angular account page now calls Identity, the catalogue reads published stories from SQL, and full interior pages are streamed by an entitlement-protected API. Browser-only unlocks and the local admin preview were removed. Checkout is disabled by default until the publisher selects and configures a production payment provider. Stripe remains only the current backend adapter; no merchant account, keys or live webhooks are configured. See [API](docs/API.md), [testing](docs/TESTING.md) and [launch readiness](docs/LAUNCH_READINESS.md) for exact status.
-Production API startup requires explicit non-local frontend origins, and account/billing mutations validate the browser Origin. Database migrations seed three catalogue entries: the two complete books can be offered for sale after checkout setup, while Gold is a page-one preview with sales disabled. Apply migrations to the hosted database before the API catalogue can return them.
-See [deployment setup](docs/DEPLOYMENT.md). Cloud resources have not been created yet.
-
-## Quick start (PowerShell from this folder)
-Prerequisites: .NET SDK 10.0.401 (or compatible patch), SQL Server and optional SSMS.
-```powershell
-dotnet restore Tino.sln --locked-mode
-dotnet tool restore
-dotnet build Tino.sln --no-restore
-dotnet test Tino.sln --no-restore
-dotnet run --project backend/src/Tino.Api --no-build --launch-profile http
-```
-Open http://localhost:5199/swagger. The development HTTP profile is loopback-only. Swagger now exposes catalogue, account, plan, checkout, subscription, entitlement and Stripe webhook routes; protected routes still need a signed-in cookie account and working SQL. Use HTTPS outside loopback.
-
-## SQL Server
-Development configuration targets localhost / Tino_Development with Windows authentication. Override without committing secrets:
-```powershell
-$env:ConnectionStrings__Tino = 'Server=YOUR_INSTANCE;Database=Tino_Development;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5'
-.\scripts\Invoke-Ef.ps1 database update
-```
-TrustServerCertificate=True is local-development-only; production requires a trusted certificate. Do not disable server encryption to work around the current execution-environment issue. Connect through SSMS under your normal Windows account to confirm the intended instance, then run the migration in a normal terminal. No existing unrelated database should be used.
-
-The application does not automatically migrate by default. Set `Database__AutoMigrate=true` only for a disposable local database if you deliberately want startup migration; otherwise apply `docs/database/TinoSchema.sql` in SSMS or use `scripts/Invoke-Ef.ps1 database update`. The SQL script is idempotent and can be reviewed against the intended, separately created database. Do not apply both approaches to different target databases accidentally.
-
-## Billing configuration (staging)
-Never commit Stripe keys. Supply test values through environment variables or .NET user secrets:
-```powershell
-$env:Stripe__SecretKey = 'sk_test_...'
-$env:Stripe__PublishableKey = 'pk_test_...'
-$env:Stripe__WebhookSecret = 'whsec_...'
-$env:Stripe__FrontendBaseUrl = 'http://127.0.0.1:4200'
-$env:Billing__Currency = 'usd'
-$env:Billing__StoryPriceMinorUnits = '199'
-```
-Stripe subscription plan prices are seeded by the migration in minor currency units. `Stripe:PublishableKey` is reserved for the later frontend integration; the backend only uses the secret and webhook keys.
-
-## Restricted/offline restore used during this session
-```powershell
-dotnet restore Tino.sln --source "$env:USERPROFILE\.nuget\packages" -p:NuGetAudit=false
-dotnet build Tino.sln --no-restore
-```
-This requires the same cached packages and is not a replacement for normal restore. NuGet network access was blocked. Vulnerability auditing was not performed; re-run normal restore/audit when network access is available. Package lock files are committed inputs for reproducibility.
-
-## Documentation
-- [Product plan](docs/PROJECT_PLAN.md)
-- [Architecture and decisions](docs/ARCHITECTURE.md)
-- [Database](docs/DATABASE.md)
-- [API](docs/API.md)
-- [Testing](docs/TESTING.md)
-- [Progress](docs/PROGRESS.md)
-- [Changelog](docs/CHANGELOG.md)
-
-## Working agreement
-Each meaningful code change updates relevant docs and progress. Record actual test results, separate implemented features from planned features, and document unresolved blockers. Next milestone: supply Stripe test/webhook keys and a working SQL instance, apply the billing migration, verify signed webhooks end to end, then wire the Angular membership flow to the new API before promoting `staging` to `main`.
+@if(section()==='story'){
+<section class="detail"><a routerLink="/explore" class="text-link"> Back to books</a><div class="detail-grid"><div [class]="'cover detail-cover '+selected().theme">@if(store.coverImage(selected().id)){<img class="cover-art-image" [src]="store.coverImage(selected().id)" [alt]="('Illustrated cover of '+selected().title)">}@else{<div class="cover-art-fallback"><span>AFRICAN IMAGINATION LIBRARY</span><strong>{{selected().title}}</strong></div>}@if(!store.coverImage(selected().id)){<div class="cover-art-title"><small>AFRICAN IMAGINATION LIBRARY</small><h3>{{selected().title}}</h3><span>{{selected().tag}}</span></div>}</div><div><div class="eyebrow">{{selected().tag}}</div><h1>{{selected().title}}</h1><p class="lead">{{selected().synopsis}}</p><div class="pills"><span>Digital storybook</span><span>{{selected().id==='tawanda-story'?'Preview available':selected().id==='debt-ocean'?'Preview available':selected().id==='gold-diamonds'?'Page 1 preview':'Coming soon'}}</span></div>
+@if(selected().id==='tawanda-story'){
+<div class="preview-note"><strong>Read a preview first</strong><p>Try the two-page text excerpt for free. This title also has a text-only edition and a browser-voiced audio edition. The full illustrated book will be available after verified checkout or an active membership.</p></div>
+<div class="detail-actions"><a class="secondary" [routerLink]="['/read',selected().slug]" (click)="store.turn(20)">Read free preview</a>@if(store.hasAccess(selected().id)){<a class="primary" [routerLink]="['/read',selected().slug]">Read full book</a>}@else{<button class="primary" (click)="store.addToCart(selected().id)">Add to cart ï¿½ Price to be announced</button><a class="text-link subscribe-alternative" routerLink="/membership">Or subscribe for the whole library </a>}</div>
+}@else if(selected().id==='debt-ocean'){
+<div class="preview-note"><strong>Read the first two pages free</strong><p>This 17-page illustrated edition has been added from the supplied book, with a text-only edition and audio edition alongside it. Open the free picture or text preview, or unlock all 17 pages after a verified purchase or active membership.</p></div>
+<div class="detail-actions"><a class="secondary" [routerLink]="['/read',selected().slug]" (click)="store.turn(1)">Read free preview</a>@if(store.hasAccess(selected().id)){<a class="primary" [routerLink]="['/read',selected().slug]">Read full book</a>}@else{<button class="primary" (click)="store.addToCart(selected().id)">Add to cart ï¿½ Price to be announced</button><a class="text-link subscribe-alternative" routerLink="/membership">Or subscribe for the whole library </a>}</div>}@else if(selected().id==='gold-diamonds'){<div class="preview-note"><strong>Page 1 preview</strong><p>There was once a peaceful village where people lived simple but happy lives. A traveler told them about mountains filled with gold. The villagers left their homes and fields in search of treasure. As they went farther, they lost time with family, meaningful friendships, peace and contentment, and the joy of simple blessings. The closer they got to gold, the further they drifted from happiness.</p></div><div class="availability"><strong>More pages needed</strong><p>Page 1 is available as a preview. The remaining pages have not been supplied.</p></div>}@else{<div class="availability"><strong>Unavailable</strong><p>This title is not currently available.</p></div>}
+<button class="secondary" (click)="store.toggle(selected().id)">{{store.saved().includes(selected().id)?'Saved to reading list':'Save to reading list'}}</button><div class="format-list">
+@if(store.canReadPictures(selected().id)){<div><strong>Illustrated edition</strong><a [routerLink]="['/read',selected().slug]">Open picture book </a></div>}
+@if(store.hasText(selected().id)){<div><strong>Text-only edition</strong><a [routerLink]="['/read',selected().slug,'text']">Open text book </a></div>}
+@if(store.hasAudio(selected().id)){<div><strong>Audio edition</strong><a [routerLink]="['/audio',selected().id]">Listen now </a></div>}
+@if(selected().id==='tawanda-story'){<div><strong>Animated adaptation</strong><a routerLink="/animation">Watch preview </a></div>}
+</div></div></div></section>
+}
+@if(section()==='read'){
+<section class="reader">
+<div class="reader-toolbar"><a [routerLink]="['/story',selected().slug]"> Story details</a><span>{{store.hasAccess(selected().id)?'FULL BOOK ï¿½ ':'FREE PREVIEW'}}</span><div>@if(store.canReadPictures(selected().id)){<button type="button" [class.active]="mode()==='picture'" (click)="setMode('picture')">Picture</button>}@if(store.hasText(selected().id)){<button type="button" [class.active]="mode()==='text'" (click)="setMode('text')">Text only</button>}<button (click)="font.set(18)" aria-label="Smaller reading text">A-</button><button (click)="font.set(25)" aria-label="Larger reading text">A+</button></div></div>
+@if(mode()==='text'||!store.canReadPictures(selected().id)){
+<article class="reading-page" [style.font-size.px]="font()"><div class="eyebrow">TEXT-ONLY EDITION ï¿½ PAGE {{store.page()}} OF {{store.pageCount(selected().id)}}</div><h1>{{textPage()?.heading||selected().title}}</h1><div class="reader-divider">?</div>@for(paragraph of (textPage()?.paragraphs??[]);track $index){<p>{{paragraph}}</p>}@if(textPage()?.quote){<blockquote>{{textPage()?.quote}}</blockquote>}<p class="excerpt-note">{{store.textBook(selected().id)?.source}}</p>@if(selected().id==='gold-diamonds'){<p class="excerpt-note">{{goldNote()}}</p>}</article>
+}@else if(selected().id==='debt-ocean'){
+<article class="book-page"><img crossorigin="use-credentials" [src]="store.debtPageUrl(store.page())" [alt]="'Illustrated page '+store.page()+' of The Debt Deeper Than an Ocean'"><p>{{store.hasAccess(selected().id)?'Full illustrated edition':'Free preview'}} ï¿½ Page {{store.page()}} of {{store.hasAccess(selected().id)?17:2}}</p></article>
+}@else{
+<article class="book-page"><img crossorigin="use-credentials" [src]="store.bookPageUrl(store.page())" [alt]="'Book page '+store.page()+' of The Last Ordinary Moment'"><p>Full illustrated edition ï¿½ Page {{store.page()}} of 21</p></article>
+}
+@if(!store.hasAccess(selected().id)&&selected().id!=='gold-diamonds'){
+<div class="reader-upsell">@if(selected().id==='debt-ocean'){<a class="primary" routerLink="/cart" (click)="store.addToCart(selected().id)">Unlock all 17 pages ï¿½ Price to be announced</a>}@else{<a class="primary" routerLink="/cart" (click)="store.addToCart(selected().id)">Add full book to cart ï¿½ Price to be announced</a>}<a class="text-link" routerLink="/membership">View membership</a></div>
+}
+<div class="reader-pagination"><button class="secondary" [disabled]="store.page()<=minPage()" (click)="move(-1)"> Previous</button><span>@if(selected().id==='gold-diamonds'){Page 1 <small>of 1 supplied page</small>}@else if(!store.hasAccess(selected().id)){Preview page {{previewNumber()}} <small>of 2 free pages</small>}@else{Page {{store.page()}} <small>of {{store.pageCount(selected().id)}}</small>}</span><button class="primary" [disabled]="store.page()>=maxPage()" (click)="move(1)">Next </button></div>
+<p class="reader-note">Full-book access is checked against your account. Reading progress is saved on this device.</p></section>
+}
+@if(section()==='learning'){
+<section class="coming"><div class="eyebrow">AFRICAN IMAGINATION LIBRARY / {{section().toUpperCase()}}</div><div class="coming-symbol">{{section()==='audio'?'?':section()==='animation'?'?':'?'}}</div><h1>{{section()==='audio'?'Every voice has a world inside.':section()==='animation'?'Stories made to move you.':'Small stories. Big discoveries.'}}</h1><p>{{section()==='audio'?'Narrated stories and chapter-by-chapter listening are part of our next chapter. No audio has been published yet.':section()==='animation'?'Animated adaptations will bring these worlds to life. No films or episodes have been published yet.':'A space for families and educators to explore the values, questions and ideas within every story.'}}</p>@if(section()==='learning'){<div class="learning-card"><span class="tag">FAMILY CONVERSATION ï¿½ SAMPLE ACTIVITY</span><h3>What does forgiveness make possible?</h3><p>After reading the sample, discuss: What changed for Tawanda? How did listening help his family? What is one kind action you could take today?</p><a routerLink="/read/if-only-i-had-known" class="text-link">Read together </a></div>}@else{<span class="coming-badge">In development</span>}<a routerLink="/explore" class="primary">Discover the book collection ?</a></section>
+}
 
 
-## Angular frontend (added)
-The frontend is now implemented in frontend/. See frontend/README.md and docs/UI_UX.md.
-From frontend, run npm ci then npm start normally. In this restricted environment, npm run build:preview then npm run preview runs the Angular AOT preview at http://127.0.0.1:4200.
-The earlier backend-only status describes the initial milestone; frontend progress is now tracked in docs/PROGRESS.md. Backend account/payment/entitlement services exist on `staging`; frontend integration and protected media remain pending.
-
-## Animation milestone
-The /animation page now has a playable motion storyboard and local video preview. See docs/ANIMATION.md and docs/ANIMATION_PRODUCTION.md.
-For an optimised production build, run `npm ci` and `npm run build` in `frontend/`. The output is `frontend/dist/tino/browser`.
-
-## Administrator preview (local demo only)
-Open `/admin` in the frontend. The default demo credentials are `admin` / `preview`; change them in `frontend/public/config.js` for your local preview. Signing in sets a `tino.admin` localStorage flag that makes every supplied title appear as unlocked in the library and reader, so the full 21-page illustrated book can be inspected without a simulated purchase. The banner offers an exit action, and access persists only in that browser.
-
-The supplied PDF is not committed; only derived web images live under `frontend/public/books/debt-deeper-than-ocean/`. `scripts/build-debt-book.py` reproduces the 17 page images and cover from the owner's PDF using PyMuPDF and Pillow. The PDF had no cover page, so the catalogue cover was composed from its own title typography and illustration.
-
-This is a **front-end gate for previewing content**, not authentication: it has no server check, protects no real books or payments, and can be enabled by anyone with access to the browser. Titles whose pages were never supplied are still shown as unavailable in the reader; admin access does not invent missing content. Replace this with server-side Identity and roles before any protected editorial operations or real entitlement checks exist.
