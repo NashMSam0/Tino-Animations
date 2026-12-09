@@ -7,3 +7,4 @@ public interface IStoryCatalogue
     Task<StoryPage> ListPublishedAsync(int page, int pageSize, CancellationToken cancellationToken);
     Task<StorySummary?> FindPublishedAsync(string slug, CancellationToken cancellationToken);
 }
+

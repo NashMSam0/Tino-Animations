@@ -166,4 +166,43 @@ public sealed class BillingController(
     {
         var signature = Request.Headers["Stripe-Signature"].ToString();
         if (string.IsNullOrWhiteSpace(signature))
-            return BadRequest(new ProblemDetaiómø¶‰žËkºwµçBÐÐ¢ÒÀÐ¢%7—7FVÒäÖVÖ÷'’äFF#¢°Ð¢'G—R#¢%G&ç6—F—fR"ÀÐ¢'&W6öÇfVB#¢#‚ãã"ÀÐ¢&6öçFVçD†6‚#¢$%e—VV36¥c#4TÕ$FU#tG#÷‡ƒs3c–E§¤£”•w“'‡–Çf#E–e‡7%W‡7v3EUu––B÷F£G¥¤³S‡Tu§ã%u–DÖ†ÔsÓÒ Ð¢ÒÀÐ¢%7—7FVÒå6V7W&—G’ä7'—Föw&‡’å¶72#¢°Ð¢'G—R#¢%G&ç6—F—fR"ÀÐ¢'&W6öÇfVB#¢#’ãã"ÀÐ¢&6öçFVçD†6‚#¢%•3%—Dãfdf¦ÅDD•’·V6¦&'$WgtÖãs“g"µdÅE'"óT÷“fr¶’¶Óvä–÷Sƒ4¶ä¤6ä4¶æ$’³VUd¥&·3e6ô…7WEÓÒ Ð¢ÒÀÐ¢%7—7FVÒå6V7W&—G’ä7'—Föw&‡’å&÷FV7FVDFF#¢°Ð¢'G—R#¢%G&ç6—F—fR"ÀÐ¢'&W6öÇfVB#¢#’ãã"ÀÐ¢&6öçFVçD†6‚#¢'3‡•U—U•—Rµwd&F„Äs·—$w&³–vµ–WU†d5‡5Gw–Wu7”Ws†„fÅsFäó“„äsS%—”“Ó"³–ò³s–ƒ%'EÓÒ Ð¢ÒÀÐ¢'F–æòæÆ–6F–öâ#¢°Ð¢'G—R#¢%&ö¦V7B"ÀÐ¢&FWVæFVæ6–W2#¢°Ð¢%F–æòäFöÖ–â#¢%³ããÂ’ Ð¢ÐÐ¢ÒÀÐ¢'F–æòæFöÖ–â#¢°Ð¢'G—R#¢%&ö¦V7B Ð¢ÒÀÐ¢'F–æòæ–æg&7G'V7GW&R#¢°Ð¢'G—R#¢%&ö¦V7B"ÀÐ¢&FWVæFVæ6–W2#¢°Ð¢$Ö–7&÷6ögBä7æWD6÷&Rä–FVçF—G’äVçF—G”g&ÖWv÷&´6÷&R#¢%³ããBÂ’"ÀÐ¢$Ö–7&÷6ögBäVçF—G”g&ÖWv÷&´6÷&Rå7Å6W'fW"#¢%³ããBÂ’"ÀÐ¢$çw7ÂäVçF—G”g&ÖWv÷&´6÷&Rå÷7Fw&U5Â#¢%³ãã2Â’"ÀÐ¢%7G&—RææWB#¢%³S"ããÂ’"ÀÐ¢%F–æòäÆ–6F–öâ#¢%³ããÂ’ Ð¢ÐÐ¢ÒÀÐ¢'F–æòç÷7Fw&W6Ö–w&F–öç2#¢°Ð¢'G—R#¢%&ö¦V7B"ÀÐ¢&FWVæFVæ6–W2#¢°Ð¢$çw7ÂäVçF—G”g&ÖWv÷&´6÷&Rå÷7Fw&U5Â#¢%³ãã2Â’"ÀÐ¢%F–æòä–æg&7G'V7GW&R#¢%³ããÂ’ Ð¢ÐÐ¢ÐÐ¢ÐÐ¢ÐÐ§Ð
+            return BadRequest(new ProblemDetails { Title = "Missing Stripe-Signature header." });
+
+        using var reader = new StreamReader(Request.Body, leaveOpen: true);
+        var body = await reader.ReadToEndAsync(cancellationToken);
+        try
+        {
+            await billing.HandleStripeWebhookAsync(body, signature, cancellationToken);
+            return Ok();
+        }
+        catch (InvalidOperationException exception) when (exception.Message.Contains("signature", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new ProblemDetails { Title = "Invalid Stripe webhook signature." });
+        }
+        catch (InvalidOperationException exception)
+        {
+            logger.LogError(exception, "Stripe webhook processing failed.");
+            return StatusCode(StatusCodes.Status500InternalServerError,
+                new ProblemDetails { Title = "Webhook processing failed." });
+        }
+    }
+
+    private string? CurrentUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    private string? CurrentUserEmail() => User.FindFirstValue(ClaimTypes.Email);
+
+    private string ResolveUrl(string? supplied, string fallback)
+    {
+        var baseUrl = configuration["Stripe:FrontendBaseUrl"] ?? "http://127.0.0.1:4200";
+        if (!string.IsNullOrWhiteSpace(supplied))
+        {
+            if (Uri.TryCreate(supplied, UriKind.Absolute, out var absolute) &&
+                absolute.Scheme is "http" or "https")
+                return absolute.ToString();
+            if (supplied.StartsWith('/'))
+                return new Uri(new Uri(baseUrl), supplied).ToString();
+        }
+        return new Uri(new Uri(baseUrl), fallback).ToString();
+    }
+}
+

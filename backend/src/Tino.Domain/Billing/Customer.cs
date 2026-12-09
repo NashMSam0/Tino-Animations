@@ -39,3 +39,4 @@ public sealed class Customer
         Email = email.Trim().ToLowerInvariant();
     }
 }
+

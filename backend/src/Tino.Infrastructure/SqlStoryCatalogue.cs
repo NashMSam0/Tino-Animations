@@ -22,3 +22,4 @@ public sealed class SqlStoryCatalogue(TinoDbContext db) : IStoryCatalogue
             .Select(x => new StorySummary(x.Id, x.Title, x.Slug, x.Synopsis, x.IsForSale))
             .SingleOrDefaultAsync(cancellationToken);
 }
+

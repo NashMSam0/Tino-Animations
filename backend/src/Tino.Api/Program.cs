@@ -44,7 +44,7 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Tino — African Stories API",
+        Title = "Tino - African Stories API",
         Version = "v1",
         Description = "Catalogue, account, subscription, payment and entitlement endpoints for The African Imagination Library."
     });
@@ -152,3 +152,4 @@ app.MapControllers();
 app.Run();
 
 public partial class Program { }
+

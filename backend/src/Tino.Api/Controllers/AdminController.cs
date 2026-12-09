@@ -110,3 +110,4 @@ public sealed class AdminController(
         return BadRequest(details);
     }
 }
+

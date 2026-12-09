@@ -80,3 +80,4 @@ public sealed class AuthController(UserManager<IdentityUser> users, SignInManage
         return ValidationProblem(ModelState);
     }
 }
+

@@ -139,166 +139,351 @@ public sealed class StripeBillingService : IBillingService
                     {
                         Currency = NormaliseCurrency(_currency),
                         UnitAmount = (long)Math.Round(_storyPriceMinorUnits, 0, MidpointRounding.AwayFromZero),
-                        ProductData = new SessionLineItemPriceDataS]÷ÛËh‘éì¶»§q«^t PlanId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    StripeSubscriptionId = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
-                    Status = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    CurrentPeriodStart = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    CurrentPeriodEnd = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    CancelAtPeriodEnd = table.Column<bool>(type: "bit", nullable: false),
-                    CanceledAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: true),
-                    CreatedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Subscriptions", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Subscriptions_Customers_CustomerId",
-                        column: x => x.CustomerId,
-                        principalSchema: "billing",
-                        principalTable: "Customers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_Subscriptions_SubscriptionPlans_PlanId",
-                        column: x => x.PlanId,
-                        principalSchema: "billing",
-                        principalTable: "SubscriptionPlans",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+                        ProductData = new SessionLineItemPriceDataProductDataOptions
+                        {
+                            Name = $"Tino story: {storyTitle}",
+                            Description = $"One-story access to {storySlug}."
+                        }
+                    },
+                    Quantity = 1
+                }
+            },
+            Mode = "payment",
+            SuccessUrl = successUrl,
+            CancelUrl = cancelUrl,
+            Metadata = metadata,
+            PaymentIntentData = new SessionPaymentIntentDataOptions { Metadata = metadata }
+        };
 
-            migrationBuilder.InsertData(
-                schema: "billing",
-                table: "SubscriptionPlans",
-                columns: new[] { "Id", "Amount", "CreatedAt", "Currency", "Description", "Features", "Interval", "IntervalCount", "IsActive", "Name", "Slug" },
-                values: new object[,]
-                {
-                    { new Guid("11111111-1111-4111-8111-111111111111"), 500m, new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "usd", "Unlimited catalogue access for one month.", "[\"Read full illustrated books\",\"Text-only and audio editions\",\"Cancel any time\"]", "Month", 1, true, "Story Circle Monthly", "monthly" },
-                    { new Guid("22222222-2222-4222-8222-222222222222"), 5000m, new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "usd", "Unlimited catalogue access for one year. Two months free compared with monthly.", "[\"Read full illustrated books\",\"Text-only and audio editions\",\"Annual savings\",\"Cancel any time\"]", "Year", 1, true, "Story Circle Annual", "annual" },
-                    { new Guid("33333333-3333-4333-8333-333333333333"), 12500m, new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), "usd", "One year of access plus early looks at upcoming titles in the demo.", "[\"Read full illustrated books\",\"Text-only and audio editions\",\"Early demo-title previews\",\"Supports the library\"]", "Year", 1, true, "Library Supporter", "supporter" }
-                });
+        var session = await new SessionService().CreateAsync(options, cancellationToken: cancellationToken);
+        return new CheckoutSessionDto(session.Url ?? "", session.Id);
+    }
 
-            migrationBuilder.CreateIndex(
-                name: "IX_AspNetRoleClaims_RoleId",
-                table: "AspNetRoleClaims",
-                column: "RoleId");
+    public async Task<SubscriptionDto?> GetCurrentSubscriptionAsync(
+        string externalUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var subscription = await GetLatestSubscriptionForUserAsync(externalUserId, cancellationToken);
+        return subscription is null ? null : MapSubscriptionDto(subscription);
+    }
 
-            migrationBuilder.CreateIndex(
-                name: "RoleNameIndex",
-                table: "AspNetRoles",
-                column: "NormalizedName",
-                unique: true,
-                filter: "[NormalizedName] IS NOT NULL");
+    public async Task CancelSubscriptionAsync(
+        string externalUserId,
+        CancellationToken cancellationToken = default)
+    {
+        RequireStripeKey();
+        var subscription = await GetLatestSubscriptionForUserAsync(externalUserId, cancellationToken)
+            ?? throw new InvalidOperationException("No subscription found.");
+        if (!subscription.IsActive())
+            throw new InvalidOperationException("Only an active subscription can be scheduled for cancellation.");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_AspNetUserClaims_UserId",
-                table: "AspNetUserClaims",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AspNetUserLogins_UserId",
-                table: "AspNetUserLogins",
-                column: "UserId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_AspNetUserRoles_RoleId",
-                table: "AspNetUserRoles",
-                column: "RoleId");
-
-            migrationBuilder.CreateIndex(
-                name: "EmailIndex",
-                table: "AspNetUsers",
-                column: "NormalizedEmail");
-
-            migrationBuilder.CreateIndex(
-                name: "UserNameIndex",
-                table: "AspNetUsers",
-                column: "NormalizedUserName",
-                unique: true,
-                filter: "[NormalizedUserName] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Customers_ExternalUserId",
-                schema: "billing",
-                table: "Customers",
-                column: "ExternalUserId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Payments_CustomerId",
-                schema: "billing",
-                table: "Payments",
-                column: "CustomerId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Purchases_CustomerId_StoryId",
-                schema: "billing",
-                table: "Purchases",
-                columns: new[] { "CustomerId", "StoryId" });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SubscriptionPlans_Slug",
-                schema: "billing",
-                table: "SubscriptionPlans",
-                column: "Slug",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Subscriptions_CustomerId",
-                schema: "billing",
-                table: "Subscriptions",
-                column: "CustomerId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Subscriptions_PlanId",
-                schema: "billing",
-                table: "Subscriptions",
-                column: "PlanId");
+        if (!string.IsNullOrEmpty(subscription.StripeSubscriptionId))
+        {
+            await new Stripe.SubscriptionService().UpdateAsync(
+                subscription.StripeSubscriptionId,
+                new Stripe.SubscriptionUpdateOptions { CancelAtPeriodEnd = true },
+                cancellationToken: cancellationToken);
         }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
+        subscription.ScheduleCancellation();
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task ReactivateSubscriptionAsync(
+        string externalUserId,
+        CancellationToken cancellationToken = default)
+    {
+        RequireStripeKey();
+        var subscription = await GetLatestSubscriptionForUserAsync(externalUserId, cancellationToken)
+            ?? throw new InvalidOperationException("No subscription found.");
+        if (!subscription.CancelAtPeriodEnd || !subscription.IsActive())
+            throw new InvalidOperationException("Only a scheduled cancellation can be reactivated.");
+
+        if (!string.IsNullOrEmpty(subscription.StripeSubscriptionId))
         {
-            migrationBuilder.DropTable(
-                name: "AspNetRoleClaims");
+            await new Stripe.SubscriptionService().UpdateAsync(
+                subscription.StripeSubscriptionId,
+                new Stripe.SubscriptionUpdateOptions { CancelAtPeriodEnd = false },
+                cancellationToken: cancellationToken);
+        }
 
-            migrationBuilder.DropTable(
-                name: "AspNetUserClaims");
+        subscription.Reactivate();
+        await _db.SaveChangesAsync(cancellationToken);
+    }
 
-            migrationBuilder.DropTable(
-                name: "AspNetUserLogins");
+    public async Task<EntitlementDto> CheckEntitlementAsync(
+        string externalUserId,
+        Guid storyId,
+        CancellationToken cancellationToken = default)
+    {
+        var slug = await _db.Stories
+            .AsNoTracking()
+            .Where(s => s.Id == storyId)
+            .Select(s => s.Slug)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (slug is null)
+            return new EntitlementDto(storyId, "", false, "Story not found.");
 
-            migrationBuilder.DropTable(
-                name: "AspNetUserRoles");
+        var subscription = await GetLatestSubscriptionForUserAsync(externalUserId, cancellationToken);
+        if (subscription?.IsActive() == true)
+            return new EntitlementDto(storyId, slug, true, "Active subscription");
 
-            migrationBuilder.DropTable(
-                name: "AspNetUserTokens");
+        var purchased = await _db.Purchases.AnyAsync(
+            p => p.Customer.ExternalUserId == externalUserId &&
+                 p.StoryId == storyId &&
+                 p.Status == PurchaseStatus.Succeeded,
+            cancellationToken);
+        if (purchased)
+            return new EntitlementDto(storyId, slug, true, "Purchased story");
 
-            migrationBuilder.DropTable(
-                name: "Payments",
-                schema: "billing");
+        return new EntitlementDto(storyId, slug, false, "No active subscription or purchase");
+    }
 
-            migrationBuilder.DropTable(
-                name: "Purchases",
-                schema: "billing");
+    public async Task HandleStripeWebhookAsync(
+        string stripeEventJson,
+        string stripeSignatureHeader,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(_webhookSecret))
+            throw new InvalidOperationException("Stripe:WebhookSecret is not configured.");
 
-            migrationBuilder.DropTable(
-                name: "Subscriptions",
-                schema: "billing");
+        Event stripeEvent;
+        try
+        {
+            stripeEvent = EventUtility.ConstructEvent(stripeEventJson, stripeSignatureHeader, _webhookSecret);
+        }
+        catch (StripeException)
+        {
+            throw new InvalidOperationException("Invalid Stripe webhook signature.");
+        }
 
-            migrationBuilder.DropTable(
-                name: "AspNetRoles");
-
-            migrationBuilder.DropTable(
-                name: "AspNetUsers");
-
-            migrationBuilder.DropTable(
-                name: "Customers",
-                schema: "billing");
-
-            migrationBuilder.DropTable(
-                name: "SubscriptionPlans",
-                schema: "billing");
+        switch (stripeEvent.Type)
+        {
+            case EventTypes.CheckoutSessionCompleted:
+                await HandleCheckoutSessionCompletedAsync(stripeEvent.Data.Object as Session, cancellationToken);
+                break;
+            case EventTypes.CustomerSubscriptionUpdated:
+            case EventTypes.CustomerSubscriptionDeleted:
+                await HandleSubscriptionUpdatedAsync(stripeEvent.Data.Object as Stripe.Subscription, cancellationToken);
+                break;
+            case EventTypes.InvoicePaymentSucceeded:
+                await HandleInvoicePaymentAsync(stripeEvent.Data.Object as Invoice, true, cancellationToken);
+                break;
+            case EventTypes.InvoicePaymentFailed:
+                await HandleInvoicePaymentAsync(stripeEvent.Data.Object as Invoice, false, cancellationToken);
+                break;
         }
     }
+
+    private async Task<DomainCustomer> GetOrCreateCustomerAsync(
+        string externalUserId,
+        string email,
+        CancellationToken cancellationToken)
+    {
+        var customer = await _db.Customers
+            .SingleOrDefaultAsync(c => c.ExternalUserId == externalUserId, cancellationToken);
+
+        if (customer is not null && !string.IsNullOrEmpty(customer.StripeCustomerId))
+            return customer;
+
+        var stripeCustomer = await new Stripe.CustomerService().CreateAsync(
+            new Stripe.CustomerCreateOptions
+            {
+                Email = email,
+                Metadata = new Dictionary<string, string> { ["externalUserId"] = externalUserId }
+            },
+            cancellationToken: cancellationToken);
+
+        if (customer is null)
+        {
+            customer = DomainCustomer.Create(externalUserId, email, stripeCustomer.Id);
+            _db.Customers.Add(customer);
+        }
+        else
+        {
+            customer.LinkStripeCustomer(stripeCustomer.Id);
+            customer.UpdateEmail(email);
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return customer;
+    }
+
+    private async Task<DomainSubscription?> GetLatestSubscriptionForUserAsync(
+        string externalUserId,
+        CancellationToken cancellationToken)
+    {
+        return await _db.Subscriptions
+            .Include(s => s.Plan)
+            .Where(s => s.Customer.ExternalUserId == externalUserId)
+            .OrderByDescending(s => s.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private async Task HandleCheckoutSessionCompletedAsync(Session? session, CancellationToken cancellationToken)
+    {
+        if (session is null) return;
+
+        if (!Guid.TryParse(GetMetadata(session.Metadata, "customerId"), out var customerId))
+            return;
+        var customer = await _db.Customers.FindAsync([customerId], cancellationToken);
+        if (customer is null) return;
+
+        if (session.Mode == "subscription" && !string.IsNullOrEmpty(session.SubscriptionId))
+        {
+            if (!Guid.TryParse(GetMetadata(session.Metadata, "planId"), out var planId)) return;
+            var plan = await _db.SubscriptionPlans.FindAsync([planId], cancellationToken);
+            if (plan is null) return;
+
+            var stripeSubscription = await new Stripe.SubscriptionService()
+                .GetAsync(session.SubscriptionId, cancellationToken: cancellationToken);
+            var (periodStart, periodEnd) = GetSubscriptionPeriod(stripeSubscription);
+            var status = MapStripeStatus(stripeSubscription.Status);
+
+            var existing = await _db.Subscriptions
+                .SingleOrDefaultAsync(s => s.StripeSubscriptionId == stripeSubscription.Id, cancellationToken);
+            if (existing is null)
+            {
+                _db.Subscriptions.Add(DomainSubscription.Create(
+                    customerId, planId, stripeSubscription.Id, status, periodStart, periodEnd,
+                    stripeSubscription.CancelAtPeriodEnd));
+            }
+            else
+            {
+                existing.UpdateStripeDetails(
+                    stripeSubscription.Id, status, periodStart, periodEnd, stripeSubscription.CancelAtPeriodEnd);
+            }
+        }
+        else if (session.Mode == "payment")
+        {
+            if (!Guid.TryParse(GetMetadata(session.Metadata, "storyId"), out var storyId)) return;
+            var storySlug = GetMetadata(session.Metadata, "storySlug") ?? "";
+            var intentId = session.PaymentIntentId;
+            var amount = (session.AmountTotal ?? 0) / 100m;
+            if (amount <= 0) amount = _storyPriceMinorUnits / 100m;
+
+            var alreadyRecorded = await _db.Purchases.AnyAsync(
+                p => p.CustomerId == customerId &&
+                     p.StoryId == storyId &&
+                     p.Status == PurchaseStatus.Succeeded &&
+                     (intentId == null || p.StripePaymentIntentId == intentId),
+                cancellationToken);
+            if (alreadyRecorded) return;
+
+            var purchase = DomainPurchase.Create(customerId, storyId, storySlug, intentId, amount, session.Currency ?? _currency);
+            purchase.MarkSucceeded(intentId);
+            _db.Purchases.Add(purchase);
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task HandleSubscriptionUpdatedAsync(Stripe.Subscription? stripeSubscription, CancellationToken cancellationToken)
+    {
+        if (stripeSubscription is null || string.IsNullOrEmpty(stripeSubscription.Id)) return;
+
+        var subscription = await _db.Subscriptions
+            .SingleOrDefaultAsync(s => s.StripeSubscriptionId == stripeSubscription.Id, cancellationToken);
+        if (subscription is null) return;
+
+        var (periodStart, periodEnd) = GetSubscriptionPeriod(stripeSubscription);
+        var status = MapStripeStatus(stripeSubscription.Status);
+        subscription.UpdateStripeDetails(
+            stripeSubscription.Id, status, periodStart, periodEnd, stripeSubscription.CancelAtPeriodEnd);
+
+        if (status == DomainSubscriptionStatus.Canceled)
+            subscription.Cancel();
+
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task HandleInvoicePaymentAsync(Invoice? invoice, bool succeeded, CancellationToken cancellationToken)
+    {
+        if (invoice is null) return;
+        var subscriptionId = invoice.Parent?.SubscriptionDetails?.SubscriptionId;
+        if (string.IsNullOrEmpty(subscriptionId)) return;
+
+        var subscription = await _db.Subscriptions
+            .SingleOrDefaultAsync(s => s.StripeSubscriptionId == subscriptionId, cancellationToken);
+        if (subscription is null) return;
+
+        var description = $"Invoice {invoice.Id}{(succeeded ? "" : " (failed)")}";
+        var alreadyRecorded = await _db.Payments.AnyAsync(p => p.Description == description, cancellationToken);
+        if (alreadyRecorded) return;
+
+        var amountMinorUnits = succeeded ? invoice.AmountPaid : invoice.AmountDue;
+        if (amountMinorUnits <= 0) return;
+
+        var intentId = invoice.Payments?.Data?.FirstOrDefault()?.Payment?.PaymentIntentId;
+        var payment = Payment.Create(
+            subscription.CustomerId,
+            intentId,
+            amountMinorUnits / 100m,
+            invoice.Currency ?? _currency,
+            description);
+
+        if (succeeded) payment.MarkSucceeded(intentId);
+        else payment.MarkFailed(intentId);
+
+        _db.Payments.Add(payment);
+        await _db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static (DateTimeOffset? Start, DateTimeOffset? End) GetSubscriptionPeriod(Stripe.Subscription stripeSubscription)
+    {
+        var item = stripeSubscription.Items?.Data?.FirstOrDefault();
+        return (FromDateTime(item?.CurrentPeriodStart), FromDateTime(item?.CurrentPeriodEnd));
+    }
+
+    private static DateTimeOffset? FromDateTime(DateTime? value) =>
+        value.HasValue ? new DateTimeOffset(value.Value) : null;
+
+    private static string? GetMetadata(Dictionary<string, string>? metadata, string key) =>
+        metadata is not null && metadata.TryGetValue(key, out var value) ? value : null;
+
+    private static string NormaliseCurrency(string currency) =>
+        string.IsNullOrWhiteSpace(currency) ? "usd" : currency.Trim().ToLowerInvariant();
+
+    private static PlanDto MapPlanDto(SubscriptionPlan plan) => new(
+        plan.Id,
+        plan.Name,
+        plan.Slug,
+        plan.Description,
+        plan.Amount,
+        plan.Currency,
+        plan.Interval.ToString(),
+        plan.IntervalCount,
+        plan.Features,
+        plan.IsActive);
+
+    private static SubscriptionDto MapSubscriptionDto(DomainSubscription subscription) => new(
+        subscription.Id,
+        subscription.Plan.Name,
+        subscription.Plan.Slug,
+        (SubscriptionStatusDto)subscription.Status,
+        subscription.CurrentPeriodStart,
+        subscription.CurrentPeriodEnd,
+        subscription.CancelAtPeriodEnd,
+        subscription.CanceledAt,
+        subscription.IsActive());
+
+    private static SubscriptionStatus MapStripeStatus(string status) => status switch
+    {
+        "incomplete" => DomainSubscriptionStatus.Incomplete,
+        "incomplete_expired" => DomainSubscriptionStatus.IncompleteExpired,
+        "trialing" => DomainSubscriptionStatus.Trialling,
+        "active" => DomainSubscriptionStatus.Active,
+        "past_due" => DomainSubscriptionStatus.PastDue,
+        "canceled" => DomainSubscriptionStatus.Canceled,
+        "unpaid" => DomainSubscriptionStatus.Unpaid,
+        "paused" => DomainSubscriptionStatus.Paused,
+        _ => DomainSubscriptionStatus.Incomplete
+    };
+
+    private void RequireStripeKey()
+    {
+        if (string.IsNullOrWhiteSpace(_secretKey))
+            throw new InvalidOperationException("Stripe:SecretKey is not configured.");
+    }
 }
+

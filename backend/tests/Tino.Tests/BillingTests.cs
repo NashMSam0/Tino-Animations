@@ -86,3 +86,4 @@ public sealed class BillingTests
             DateTimeOffset.UtcNow.AddDays(-1),
             periodEnd);
 }
+

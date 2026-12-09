@@ -32,3 +32,4 @@ public sealed class Story
     public void EnableSales() => IsForSale = true;
     public void DisableSales() => IsForSale = false;
 }
+
