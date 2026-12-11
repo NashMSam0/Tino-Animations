@@ -72,11 +72,11 @@ class Account {
 }
 @Component({selector:'app-root',standalone:true,imports:[RouterLink,RouterOutlet],template:`
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" routerLink="/" aria-label="The African Imagination Library home"><span class="brand-icon" aria-hidden="true">&#10022;</span><span class="brand-name"><span>The African</span><span class="brand-bottom">Imagination Library</span></span></a>
+<header><a class="brand" routerLink="/" aria-label="UbuntuStories home"><span class="brand-icon" aria-hidden="true">&#10022;</span><span class="brand-name"><span>Ubuntu</span><span class="brand-bottom">Stories</span></span></a>
 <nav aria-label="Main navigation"><a routerLink="/" [class.active]="path()==='/'">Discover</a><a routerLink="/explore" [class.active]="path()==='/explore'">Books</a><a routerLink="/membership" [class.active]="path()==='/membership'">Membership</a><a routerLink="/audio" [class.active]="path()==='/audio'">Audio</a><a routerLink="/animation" [class.active]="path()==='/animation'">Animation</a><a routerLink="/learning" [class.active]="path()==='/learning'">Learning</a><a routerLink="/account" [class.active]="path()==='/account'">{{api.user()?.email||'Account'}}</a></nav>
 <div class="header-actions"><a class="subscribe-link" routerLink="/membership">Membership</a><a class="cart-link" routerLink="/cart" [attr.aria-label]="'Cart, '+store.cart().length+' books'">Cart <b>{{store.cart().length}}</b></a><a class="library-link" routerLink="/library">My library <b>{{store.accessibleCount()}}</b></a></div></header>
 <main id="main"><router-outlet/></main>
-<footer><a class="footer-brand" routerLink="/">The African Imagination Library</a><p>Where African Stories Come Alive</p><span>Zimbabwe first &middot; African stories for curious young readers</span></footer>
+<footer><a class="footer-brand" routerLink="/">UbuntuStories</a><p>Where African Stories Come Alive</p><span>Zimbabwe first &middot; African stories for curious young readers</span></footer>
 @if(store.notice()){<div class="toast" role="status">{{store.notice()}}<button (click)="store.notice.set('')" aria-label="Dismiss notification">x</button></div>}
 `})
 class App {store=inject(Stories);api=inject(TinoApi);router=inject(Router);path=signal(this.router.url);constructor(){void this.api.checkSession();this.router.events.pipe(takeUntilDestroyed()).subscribe(e=>{if(e instanceof NavigationEnd)this.path.set(e.urlAfterRedirects);});}}

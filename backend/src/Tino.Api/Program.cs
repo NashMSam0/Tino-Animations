@@ -46,7 +46,7 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "Tino - African Stories API",
         Version = "v1",
-        Description = "Catalogue, account, subscription, payment and entitlement endpoints for The African Imagination Library."
+        Description = "Catalogue, account, subscription, payment and entitlement endpoints for UbuntuStories."
     });
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml"));
 });
