@@ -1,5 +1,5 @@
 <section class="audio-page">
-  <div class="eyebrow">THE AFRICAN IMAGINATION LIBRARY / AUDIO</div>
+  <div class="eyebrow">UBUNTUSTORIES / AUDIO</div>
   <h1>Listen to a story sample.</h1>
   <p>Free audio previews are available using a voice installed on your browser. The full text and audio editions require a verified book purchase or active membership. No recorded studio narration is included.</p>
   <nav class="audio-book-tabs" aria-label="Audio books">@for(book of books;track book.id){<a [routerLink]="['/audio',book.id]" [class.active]="bookId()===book.id">{{book.title}}</a>}</nav>
@@ -7,7 +7,7 @@
   <nav class="audio-chapters" aria-label="Chapters">@for(item of chapters();track item.number){<button (click)="chapter(item.number)" [class.active]="scene().chapter===item.number"><small>CHAPTER {{item.number}}</small><strong>{{item.title}}</strong></button>}</nav>
   <div class="audio-grid">
     <section class="audio-player">
-      <div class="cover"><img [src]="cover()" [alt]="book().title+' cover'"><small>AN AFRICAN IMAGINATION LIBRARY AUDIO EDITION</small></div>
+      <div class="cover"><img [src]="cover()" [alt]="book().title+' cover'"><small>AN UbuntuStories AUDIO EDITION</small></div>
       <div class="now">{{scene().setting}} � PAGE {{scene().page}}<h2>{{scene().title}}</h2><p>{{scene().line}}</p></div>
       <div class="buttons"><button (click)="seek(i()-1)" aria-label="Previous passage">|<</button><button class="play" (click)="toggle()">{{playing()?'Pause':'Play narration'}}</button><button (click)="seek(i()+1)" aria-label="Next passage">>|</button></div>
       <div class="options">
