@@ -38,8 +38,11 @@ public sealed class BookMediaController(
         if (story is null) return NotFound();
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null) return Unauthorized();
-        var entitlement = await billing.CheckEntitlementAsync(userId, story.Id, cancellationToken);
-        if (!entitlement.HasAccess) return Forbid();
+        if (!User.IsInRole(TinoRoles.Administrator))
+        {
+            var entitlement = await billing.CheckEntitlementAsync(userId, story.Id, cancellationToken);
+            if (!entitlement.HasAccess) return Forbid();
+        }
 
         var path = PrivateMediaPath(slug, "text.json");
         if (!System.IO.File.Exists(path)) return NotFound();
@@ -71,12 +74,28 @@ public sealed class BookMediaController(
             _ => false
         };
 
+        string? administratorId = null;
         if (!isPublicPreview)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId is null) return Unauthorized();
-            var entitlement = await billing.CheckEntitlementAsync(userId, story.Id, cancellationToken);
-            if (!entitlement.HasAccess) return Forbid();
+            if (User.IsInRole(TinoRoles.Administrator))
+                administratorId = userId;
+            else
+            {
+                var entitlement = await billing.CheckEntitlementAsync(userId, story.Id, cancellationToken);
+                if (!entitlement.HasAccess) return Forbid();
+            }
+        }
+
+        await using var privateRead = administratorId is null
+            ? null
+            : await db.Database.BeginTransactionAsync(cancellationToken);
+        if (administratorId is not null)
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT set_config('tino.media_user_id', {administratorId}, true)",
+                cancellationToken);
         }
 
         var imageBytes = await db.Database.SqlQueryRaw<byte[]>(
@@ -88,6 +107,8 @@ public sealed class BookMediaController(
                 story.Id,
                 pageNumber)
             .SingleOrDefaultAsync(cancellationToken);
+        if (privateRead is not null)
+            await privateRead.CommitAsync(cancellationToken);
         if (imageBytes is null)
             return NotFound();
 

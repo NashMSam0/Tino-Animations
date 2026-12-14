@@ -1,14 +1,17 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Tino.Infrastructure;
 
 namespace Tino.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
-public sealed class AuthController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn) : ControllerBase
+public sealed class AuthController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, TinoDbContext db) : ControllerBase
 {
     public sealed record RegisterRequest(
         [property: EmailAddress] string Email,
@@ -18,7 +21,50 @@ public sealed class AuthController(UserManager<IdentityUser> users, SignInManage
         [property: EmailAddress] string Email,
         [property: Required] string Password);
 
-    public sealed record UserDto(string Id, string Email);
+    public sealed record UserDto(string Id, string Email, bool IsAdministrator = false);
+
+    public sealed record SetInitialPasswordRequest(
+        [property: EmailAddress, Required] string Email,
+        [property: MinLength(12), MaxLength(200), Required] string Password,
+        [property: RegularExpression("^[a-f0-9]{64}$"), Required] string SetupToken);
+
+    /// <summary>Activate a pre-provisioned account using a single-use setup link.</summary>
+    [HttpPost("set-initial-password")]
+    public async Task<ActionResult<UserDto>> SetInitialPassword(
+        SetInitialPasswordRequest request, CancellationToken cancellationToken)
+    {
+        const string provider = "UbuntuStories";
+        const string tokenName = "InitialPassword";
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var user = await users.FindByEmailAsync(request.Email.Trim());
+        if (user is null || await users.HasPasswordAsync(user))
+            return InvalidSetup();
+
+        var stored = await users.GetAuthenticationTokenAsync(user, provider, tokenName);
+        var parts = stored?.Split(':', 2);
+        var suppliedHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(request.SetupToken)));
+        if (parts is not { Length: 2 } || !long.TryParse(parts[1], out var expiry) ||
+            expiry <= DateTimeOffset.UtcNow.ToUnixTimeSeconds() ||
+            !CryptographicOperations.FixedTimeEquals(
+                Encoding.ASCII.GetBytes(parts[0]), Encoding.ASCII.GetBytes(suppliedHash)))
+            return InvalidSetup();
+
+        var passwordResult = await users.AddPasswordAsync(user, request.Password);
+        if (!passwordResult.Succeeded) return IdentityValidationProblem(passwordResult);
+
+        var consumeResult = await users.RemoveAuthenticationTokenAsync(user, provider, tokenName);
+        if (!consumeResult.Succeeded) return IdentityValidationProblem(consumeResult);
+
+        var isAdministrator = await users.IsInRoleAsync(user, TinoRoles.Administrator);
+        await transaction.CommitAsync(cancellationToken);
+        await signIn.SignInAsync(user, isPersistent: false);
+        return Ok(new UserDto(user.Id, user.Email ?? "", isAdministrator));
+    }
+
+    private ActionResult InvalidSetup() => BadRequest(new ProblemDetails
+    {
+        Title = "This setup link is invalid, expired, or already used."
+    });
 
     /// <summary>Create a local account and sign the browser in with an HTTP-only cookie.</summary>
     [HttpPost("register")]
@@ -47,7 +93,7 @@ public sealed class AuthController(UserManager<IdentityUser> users, SignInManage
 
         var user = await users.FindByEmailAsync(email);
         if (user is null) return Unauthorized(new ProblemDetails { Title = "Invalid email or password." });
-        return Ok(new UserDto(user.Id, user.Email ?? email));
+        return Ok(new UserDto(user.Id, user.Email ?? email, await users.IsInRoleAsync(user, TinoRoles.Administrator)));
     }
 
     /// <summary>Sign out and clear the authentication cookie.</summary>
@@ -70,7 +116,7 @@ public sealed class AuthController(UserManager<IdentityUser> users, SignInManage
         if (id is null) return Unauthorized();
         var user = await users.FindByIdAsync(id);
         if (user is null) return Unauthorized();
-        return Ok(new UserDto(user.Id, user.Email ?? ""));
+        return Ok(new UserDto(user.Id, user.Email ?? "", User.IsInRole(TinoRoles.Administrator)));
     }
 
     private ActionResult IdentityValidationProblem(IdentityResult result)

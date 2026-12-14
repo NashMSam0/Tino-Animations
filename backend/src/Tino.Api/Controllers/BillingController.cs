@@ -153,6 +153,9 @@ public sealed class BillingController(
         var story = await catalogue.FindPublishedAsync(slug, cancellationToken);
         if (story is null) return NotFound();
 
+        if (User.IsInRole(TinoRoles.Administrator))
+            return Ok(new EntitlementDto(story.Id, story.Slug, true, "Administrator access"));
+
         var result = await billing.CheckEntitlementAsync(userId, story.Id, cancellationToken);
         return Ok(result with { Slug = story.Slug });
     }
