@@ -5,25 +5,25 @@
       <p class="account-intro">Checking your account.</p>
     } @else if(api.user(); as user) {
       <h1>Welcome back.</h1>
-      <p class="account-intro">Signed in as <strong>{{user.email}}</strong>.</p>
-      <p class="account-intro">Account sign-in is connected. Purchases and membership have not yet been connected to this account.</p>
+      <p class="account-intro">Signed in as <strong>{{user.email}}</strong>. @if(user.isAdministrator){ <strong>Administrator</strong> }</p>
+      <p class="account-intro">{{user.isAdministrator?'You can access the full editions available in the library.':'Your unlocked stories are available in My library.'}}</p>
       <div class="account-actions">
         <a class="primary" routerLink="/library">Open my library</a>
         <button class="secondary" type="button" [disabled]="busy()" (click)="signOut()">Sign out</button>
       </div>
     } @else {
-      <h1>{{mode()==='login'?'Welcome back.':'Create your account.'}}</h1>
-      <p class="account-intro">Create an account to identify your purchases and membership when those launch services are enabled.</p>
+      <h1>{{mode()==='setup'?'Set your password.':mode()==='login'?'Welcome back.':'Create your account.'}}</h1>
+      <p class="account-intro">{{mode()==='setup'?'Enter your account email and choose a password. This link works once.':'Sign in to your UbuntuStories library, or create an account.'}}</p>
       @if(error()){<p class="account-error" role="alert">{{error()}}</p>}
       <form (submit)="submit($event)">
         <label>Email address<input type="email" autocomplete="email" required [value]="email()" (input)="setEmail($event)"></label>
-        <label>Password<input type="password" [attr.autocomplete]="mode()==='login'?'current-password':'new-password'" minlength="8" required [value]="password()" (input)="setPassword($event)"></label>
-        @if(mode()==='register'){<small>Use at least 8 characters, including an uppercase letter and a number.</small>}
-        <button class="primary" type="submit" [disabled]="busy()">{{busy()?'Please wait.':mode()==='login'?'Sign in':'Create account'}}</button>
+        <label>Password<input type="password" [attr.autocomplete]="mode()==='login'?'current-password':'new-password'" [attr.minlength]="mode()==='setup'?12:8" required [value]="password()" (input)="setPassword($event)"></label>
+        @if(mode()!=='login'){<small>Use at least {{mode()==='setup'?12:8}} characters, including uppercase and lowercase letters and a number.</small>}
+        <button class="primary" type="submit" [disabled]="busy()">{{busy()?'Please wait.':mode()==='setup'?'Set password':mode()==='login'?'Sign in':'Create account'}}</button>
       </form>
-      <p class="account-switch">{{mode()==='login'?'New to the library?':'Already have an account?'}}
+      @if(mode()!=='setup'){<p class="account-switch">{{mode()==='login'?'New to the library?':'Already have an account?'}}
         <button type="button" class="text-link" (click)="switchMode()">{{mode()==='login'?'Create an account':'Sign in'}}</button>
-      </p>
+      </p>}
     }
   </div>
 </section>

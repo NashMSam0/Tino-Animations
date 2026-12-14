@@ -4,7 +4,7 @@ declare global {
   interface Window { TINO_API_BASE_URL?: string; }
 }
 
-export interface TinoUser { id: string; email: string; }
+export interface TinoUser { id: string; email: string; isAdministrator?: boolean; }
 export interface ApiStory { id: string; title: string; slug: string; synopsis: string; isForSale: boolean; }
 export interface ApiTextBook { id: string; title: string; source: string; chapters: Array<{number:number; title:string; start:number; end:number}>; pages: Array<{heading:string; paragraphs:string[]; quote:string|null}>; }
 export interface ApiPlan {
@@ -56,6 +56,14 @@ export class TinoApi {
   async register(email: string, password: string): Promise<TinoUser> {
     const user = await this.request<TinoUser>('/auth/register', {
       method: 'POST', body: JSON.stringify({ email, password }),
+    });
+    this.user.set(user);
+    return user;
+  }
+
+  async setInitialPassword(email: string, password: string, setupToken: string): Promise<TinoUser> {
+    const user = await this.request<TinoUser>('/auth/set-initial-password', {
+      method: 'POST', body: JSON.stringify({ email, password, setupToken }),
     });
     this.user.set(user);
     return user;
