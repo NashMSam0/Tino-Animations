@@ -11,7 +11,7 @@ namespace Tino.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
-public sealed class AuthController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, TinoDbContext db) : ControllerBase
+public sealed class AuthController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, TinoDbContext db, IConfiguration configuration) : ControllerBase
 {
     public sealed record RegisterRequest(
         [property: EmailAddress] string Email,
@@ -72,6 +72,12 @@ public sealed class AuthController(UserManager<IdentityUser> users, SignInManage
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<UserDto>> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
+        if (!configuration.GetValue("Accounts:PublicRegistrationEnabled", false))
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new ProblemDetails
+            {
+                Title = "Public account registration is not available yet."
+            });
+
         var email = request.Email.Trim();
         var user = new IdentityUser { UserName = email, Email = email };
         var result = await users.CreateAsync(user, request.Password);
