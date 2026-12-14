@@ -14,19 +14,19 @@ namespace Tino.Api.Controllers;
 public sealed class AuthController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, TinoDbContext db, IConfiguration configuration) : ControllerBase
 {
     public sealed record RegisterRequest(
-        [property: EmailAddress] string Email,
-        [property: MinLength(8), MaxLength(200)] string Password);
+        [EmailAddress] string Email,
+        [MinLength(8), MaxLength(200)] string Password);
 
     public sealed record LoginRequest(
-        [property: EmailAddress] string Email,
-        [property: Required] string Password);
+        [EmailAddress] string Email,
+        [Required] string Password);
 
     public sealed record UserDto(string Id, string Email, bool IsAdministrator = false);
 
     public sealed record SetInitialPasswordRequest(
-        [property: EmailAddress, Required] string Email,
-        [property: MinLength(12), MaxLength(200), Required] string Password,
-        [property: RegularExpression("^[a-f0-9]{64}$"), Required] string SetupToken);
+        [EmailAddress, Required] string Email,
+        [MinLength(12), MaxLength(200), Required] string Password,
+        [RegularExpression("^[a-f0-9]{64}$"), Required] string SetupToken);
 
     /// <summary>Activate a pre-provisioned account using a single-use setup link.</summary>
     [HttpPost("set-initial-password")]
