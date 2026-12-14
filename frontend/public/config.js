@@ -1,5 +1,3 @@
-// Set this to the deployed API origin, for example "https://tino-api.example.com".
-// Keep it empty when the API is served from the same origin under /api.
-window.TINO_API_BASE_URL = window.TINO_API_BASE_URL || 'https://tino-api-0s8c.onrender.com';
-
-
+// The production frontend proxies /api through its own origin for sign-in cookies.
+// Override TINO_API_BASE_URL for local frontend and API servers on different ports.
+window.TINO_API_BASE_URL = window.TINO_API_BASE_URL ?? '';

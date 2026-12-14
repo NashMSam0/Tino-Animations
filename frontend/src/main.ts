@@ -5,7 +5,7 @@ import {StoryBackdrop} from './story-backdrop.js';
 import {TinoApi} from './api.js';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, Injectable, signal, computed, inject, isDevMode, HostListener, effect } from '@angular/core';
-import { provideRouter, Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
+import { provideRouter, Router, RouterLink, RouterOutlet, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -62,12 +62,14 @@ class Experience {
 }
 @Component({selector:'app-account',standalone:true,imports:[RouterLink],templateUrl:'./account.html',styleUrl:'./account.css'})
 class Account {
-  api=inject(TinoApi);router=inject(Router);
-  mode=signal<'login'|'register'>('login');email=signal('');password=signal('');busy=signal(false);error=signal('');
+  api=inject(TinoApi);router=inject(Router);route=inject(ActivatedRoute);
+  setupToken=new URLSearchParams(this.route.snapshot.fragment||'').get('setup')||'';
+  mode=signal<'login'|'register'|'setup'>(this.setupToken?'setup':'login');email=signal('');password=signal('');busy=signal(false);error=signal('');
+  constructor(){if(this.setupToken)history.replaceState(history.state,'',location.pathname+location.search);}
   setEmail(e:Event){this.email.set((e.target as HTMLInputElement).value);this.error.set('');}
   setPassword(e:Event){this.password.set((e.target as HTMLInputElement).value);this.error.set('');}
   switchMode(){this.mode.update(value=>value==='login'?'register':'login');this.error.set('');}
-  async submit(e:Event){e.preventDefault();if(this.busy())return;this.busy.set(true);this.error.set('');try{if(this.mode()==='login')await this.api.login(this.email().trim(),this.password());else await this.api.register(this.email().trim(),this.password());this.password.set('');await this.router.navigateByUrl('/library');}catch(error){this.error.set(error instanceof Error?error.message:'Account request failed. Please try again.');}finally{this.busy.set(false);}}
+  async submit(e:Event){e.preventDefault();if(this.busy())return;this.busy.set(true);this.error.set('');try{if(this.mode()==='setup'){await this.api.setInitialPassword(this.email().trim(),this.password(),this.setupToken);this.setupToken='';this.mode.set('login');}else if(this.mode()==='login')await this.api.login(this.email().trim(),this.password());else await this.api.register(this.email().trim(),this.password());this.password.set('');await this.router.navigateByUrl('/library');}catch(error){this.error.set(error instanceof Error?error.message:'Account request failed. Please try again.');}finally{this.busy.set(false);}}
   async signOut(){if(this.busy())return;this.busy.set(true);try{await this.api.logout();await this.router.navigateByUrl('/');}catch(error){this.error.set(error instanceof Error?error.message:'Sign out failed. Please try again.');}finally{this.busy.set(false);}}
 }
 @Component({selector:'app-root',standalone:true,imports:[RouterLink,RouterOutlet],template:`
