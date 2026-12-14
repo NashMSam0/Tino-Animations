@@ -11,12 +11,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 interface Story { id:string; title:string; slug:string; synopsis:string; theme:string; tag:string; sample:boolean; pageCount?:number; contentReady?:boolean; }
  const providedStories:Story[] = [
- {id:'tawanda-story',slug:'if-only-i-had-known',title:'The Last Ordinary Moment',synopsis:'A journey back home. A family finding its way to forgiveness. And a reminder that the stories we inherit can change the lives we build.',theme:'earth',tag:'Family & belonging',sample:false,pageCount:21,contentReady:true},
+ {id:'tawanda-story',slug:'if-only-i-had-known',title:'The Last Ordinary Moment',synopsis:'A journey back home. A family finding its way to forgiveness. And a reminder that the stories we inherit can change the lives we build.',theme:'earth',tag:'Family & belonging',sample:false,pageCount:20,contentReady:true},
  {id:'debt-ocean',slug:'the-debt-deeper-than-an-ocean',title:'The Debt Deeper Than an Ocean',synopsis:'A 17-page illustrated story about Tawanda, a boy who learns that gratitude is a way of life. A story of honouring parents, kindness, honesty and the quiet sacrifices that carry a family forward.',theme:'ocean',tag:'Gratitude & family',sample:false,pageCount:17,contentReady:true},
  {id:'gold-diamonds',slug:'in-search-of-gold-we-lost-diamonds',title:'In Search of Gold, We Lost Diamonds',synopsis:'A peaceful village leaves home in pursuit of gold, only to discover that wealth can cost time with family, friendships, peace and the simple blessings that made life happy.',theme:'gold',tag:'Page 1 supplied',sample:false,pageCount:1,contentReady:false}
 ];
 @Injectable({providedIn:'root'}) class Stories {
- api=inject(TinoApi); all=signal<Story[]>([providedStories[2]]); status=signal('Loading the published catalogue.'); query=signal(''); saved=signal<string[]>(this.load('tino.saved',[])); cart=signal<string[]>(this.load('tino.cart',[])); entitlements=signal<string[]>([]); fullTexts=signal<Record<string,TextBook>>({}); page=signal<number>(this.load('tino.page',20)); notice=signal('');
+ api=inject(TinoApi); all=signal<Story[]>([providedStories[2]]); status=signal('Loading the published catalogue.'); query=signal(''); saved=signal<string[]>(this.load('tino.saved',[])); cart=signal<string[]>(this.load('tino.cart',[])); entitlements=signal<string[]>([]); fullTexts=signal<Record<string,TextBook>>({}); page=signal<number>(this.load('tino.page',2)); notice=signal('');
  constructor(){effect(()=>{const user=this.api.user();if(!user){this.entitlements.set([]);this.fullTexts.set({});return;}this.fullTexts.set({});void this.loadEntitlements(user.id);});void this.refresh();}
  load<T>(key:string,fallback:T):T {try{const value=JSON.parse(localStorage.getItem(key)||'null');if(key==='tino.saved'||key==='tino.cart')return (Array.isArray(value)&&value.every(item=>typeof item==='string')?value:fallback) as T;return (Number.isInteger(value)&&value>=1&&value<=21?value:fallback) as T;}catch{return fallback;}}
  persist(key:string,value:unknown){try{localStorage.setItem(key,JSON.stringify(value));}catch{this.notice.set('Browser storage is unavailable. Your changes will last for this visit.');}}
@@ -33,11 +33,11 @@ interface Story { id:string; title:string; slug:string; synopsis:string; theme:s
  hasPictures(id:string){return id==='tawanda-story'||id==='debt-ocean';}
  canReadPictures(id:string){return this.hasPictures(id);}
  textBook(id:string):TextBook|null{return this.fullTexts()[id]??BOOK_TEXTS[id]??null;}
- textPage(id:string,page:number):TextPage|null{const book=this.textBook(id);if(!book)return null;const index=this.hasAccess(id)?page-1:id==='tawanda-story'?page-20:page-1;return book.pages[index]??null;}
- pageCount(id:string){return this.all().find(item=>item.id===id)?.pageCount||21;}
+ textPage(id:string,page:number):TextPage|null{const book=this.textBook(id);if(!book)return null;const index=this.hasAccess(id)?page-1:id==='tawanda-story'?page-2:page-1;return book.pages[index]??null;}
+ pageCount(id:string){return this.all().find(item=>item.id===id)?.pageCount||20;}
  debtPageUrl(page:number){const n=String(page).padStart(2,'0');return page<=2?'/books/debt-deeper-than-ocean/pages/page-'+n+'.jpeg':this.api.apiBase+'/media/the-debt-deeper-than-an-ocean/pages/'+page;}
- bookPageUrl(page:number){const n=String(page).padStart(2,'0');return page===1||page>=20?'/animation/pages/page-'+n+'.jpeg':this.api.apiBase+'/media/if-only-i-had-known/pages/'+page;}
- turn(page:number){const safe=Math.max(1,Math.min(21,page));this.page.set(safe);this.persist('tino.page',safe);}
+ bookPageUrl(page:number){return this.api.apiBase+'/media/if-only-i-had-known/pages/'+page;}
+ turn(page:number){const safe=Math.max(1,Math.min(20,page));this.page.set(safe);this.persist('tino.page',safe);}
 }
 @Component({selector:'app-experience',standalone:true,imports:[RouterLink,StoryBackdrop],templateUrl:'./experience.html'})
 class Experience {
@@ -51,9 +51,9 @@ class Experience {
  syncMode(){const requested=this.url().split('/')[3]==='text'?'text':'picture';this.mode.set(requested==='picture'&&this.store.canReadPictures(this.selected().id)?'picture':'text');}
  setMode(mode:'picture'|'text'){this.router.navigate(['/read',this.selected().slug,...(mode==='text'?['text']:[])]);}
  move(delta:number){this.store.turn(Math.max(this.minPage(),Math.min(this.maxPage(),this.store.page()+delta)));}
- minPage(){return this.selected().id==='tawanda-story'&&!this.store.hasAccess(this.selected().id)?20:1;}
- maxPage(){const id=this.selected().id;if(id==='debt-ocean')return this.store.hasAccess(id)?17:2;if(id==='gold-diamonds')return 1;return 21;}
- previewNumber(){return this.selected().id==='tawanda-story'?this.store.page()-19:this.store.page();}
+ minPage(){return this.selected().id==='tawanda-story'&&!this.store.hasAccess(this.selected().id)?2:1;}
+ maxPage(){const id=this.selected().id;if(id==='debt-ocean')return this.store.hasAccess(id)?17:2;if(id==='gold-diamonds')return 1;if(id==='tawanda-story')return this.store.hasAccess(id)?20:3;return 21;}
+ previewNumber(){return this.selected().id==='tawanda-story'?this.store.page()-1:this.store.page();}
  textPage():TextPage|null{return this.store.textPage(this.selected().id,this.store.page());}
  goldNote(){return 'This is the supplied first page. The rest of the book has not been added yet.';}
  clampPage(){const min=this.minPage();const max=this.maxPage();if(this.store.page()<min||this.store.page()>max)this.store.turn(Math.min(max,Math.max(min,this.store.page())));}

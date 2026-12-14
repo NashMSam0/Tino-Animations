@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Tino.Application;
 using Tino.Application.Billing;
+using Tino.Infrastructure;
 
 namespace Tino.Api.Controllers;
 
@@ -16,7 +18,7 @@ public sealed class BookMediaController(
 {
     private static readonly IReadOnlyDictionary<string, int> PageCounts = new Dictionary<string, int>(StringComparer.Ordinal)
     {
-        ["if-only-i-had-known"] = 21,
+        ["if-only-i-had-known"] = 20,
         ["the-debt-deeper-than-an-ocean"] = 17
     };
 
@@ -60,10 +62,10 @@ public sealed class BookMediaController(
         var story = await catalogue.FindPublishedAsync(slug, cancellationToken);
         if (story is null) return NotFound();
 
-        // Page 1 of The Last Ordinary Moment is the publicly displayed cover.
+        // Keep the cover and the first two illustrated pages available as a preview.
         var isPublicPreview = slug switch
         {
-            "if-only-i-had-known" => pageNumber is 1 or 20 or 21,
+            "if-only-i-had-known" => pageNumber is 1 or 2 or 3,
             "the-debt-deeper-than-an-ocean" => pageNumber is 1 or 2,
             _ => false
         };
@@ -76,12 +78,18 @@ public sealed class BookMediaController(
             if (!entitlement.HasAccess) return Forbid();
         }
 
-        var path = PrivateMediaPath(slug, "pages", $"page-{pageNumber:00}.jpeg");
-        if (!System.IO.File.Exists(path))
+        var imageBytes = await db.Database.SqlQueryRaw<byte[]>(
+                """SELECT "ImageBytes" AS "Value"
+                   FROM catalogue."StoryMediaPages"
+                   WHERE "StoryId" = {0} AND "PageNumber" = {1}""",
+                story.Id,
+                pageNumber)
+            .SingleOrDefaultAsync(cancellationToken);
+        if (imageBytes is null)
             return NotFound();
 
         Response.Headers.CacheControl = isPublicPreview ? "public, max-age=3600" : "private, no-store";
-        return PhysicalFile(path, "image/jpeg", enableRangeProcessing: true);
+        return File(imageBytes, "image/jpeg", enableRangeProcessing: true);
     }
 
     private string PrivateMediaPath(string slug, params string[] segments)
