@@ -13,6 +13,7 @@ namespace Tino.Api.Controllers;
 public sealed class BookMediaController(
     IStoryCatalogue catalogue,
     IBillingService billing,
+    TinoDbContext db,
     IConfiguration configuration,
     IHostEnvironment environment) : ControllerBase
 {
