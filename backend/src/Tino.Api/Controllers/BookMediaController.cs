@@ -80,9 +80,11 @@ public sealed class BookMediaController(
         }
 
         var imageBytes = await db.Database.SqlQueryRaw<byte[]>(
-                """SELECT "ImageBytes" AS "Value"
-                   FROM catalogue."StoryMediaPages"
-                   WHERE "StoryId" = {0} AND "PageNumber" = {1}""",
+                """
+                SELECT "ImageBytes" AS "Value"
+                FROM catalogue."StoryMediaPages"
+                WHERE "StoryId" = {0} AND "PageNumber" = {1}
+                """,
                 story.Id,
                 pageNumber)
             .SingleOrDefaultAsync(cancellationToken);
