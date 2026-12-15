@@ -3,6 +3,7 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {BOOK_TEXTS, TextBook, TextPage} from './book-text.generated.js';
 import {TinoApi} from './api.js';
+import {storyCoverUrl} from './book-covers.js';
 
 interface Passage {
   id:string;
@@ -14,7 +15,6 @@ interface Passage {
   setting:string;
 }
 
-function coverFor(id:string){if(id==='tawanda-story')return '/animation/pages/page-01.jpeg';if(id==='debt-ocean')return '/books/debt-deeper-than-ocean/cover.jpg';return '/covers/in-search-of-gold.svg';}
 function narration(page:TextPage){return [...page.paragraphs,...(page.quote?[page.quote]:[])].join(' ');}
 
 @Component({selector:'app-audio',standalone:true,imports:[RouterLink],templateUrl:'./audio.html',styleUrl:'./audio.css'})
@@ -24,12 +24,12 @@ export class Audio implements OnDestroy {
   fullTexts=signal<Record<string,TextBook>>({});
   bookId=signal(this.books[0].id);
   book=computed(()=>this.fullTexts()[this.bookId()]??BOOK_TEXTS[this.bookId()]??this.books[0]);
-  cover=computed(()=>coverFor(this.bookId()));
+  cover=computed(()=>storyCoverUrl(this.bookId()));
   chapters=computed(()=>this.book().chapters);
   passages=computed<Passage[]>(()=>this.book().pages.map((page,index)=>{
     const number=index+1;
     const chapter=this.book().chapters.slice().reverse().find(item=>number>=item.start&&number<=item.end);
-    return {id:this.bookId()+'-page-'+number,chapter:chapter?.number??1,title:page.heading,page:number,image:coverFor(this.bookId()),line:narration(page),setting:chapter?.title??this.book().title};
+    return {id:this.bookId()+'-page-'+number,chapter:chapter?.number??1,title:page.heading,page:number,image:storyCoverUrl(this.bookId()),line:narration(page),setting:chapter?.title??this.book().title};
   }));
   i=signal(0);playing=signal(false);rate=signal(1);captions=signal(true);
   voices=signal<SpeechSynthesisVoice[]>([]);voice=signal('');voiceStyle=signal<'woman'|'man'>('woman');notice=signal('');

@@ -3,6 +3,7 @@ import {Animation} from './animation.js';
 import {BOOK_TEXTS, TextBook, TextPage} from './book-text.generated.js';
 import {StoryBackdrop} from './story-backdrop.js';
 import {TinoApi} from './api.js';
+import {storyCoverUrl} from './book-covers.js';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { Component, Injectable, signal, computed, inject, isDevMode, HostListener, effect } from '@angular/core';
 import { provideRouter, Router, RouterLink, RouterOutlet, NavigationEnd, ActivatedRoute } from '@angular/router';
@@ -27,7 +28,7 @@ interface Story { id:string; title:string; slug:string; synopsis:string; theme:s
  removeFromCart(id:string){this.cart.update(items=>items.filter(item=>item!==id));this.persist('tino.cart',this.cart());}
  hasAccess(id:string){return this.entitlements().includes(id);}
  accessibleCount(){return this.all().filter(book=>this.hasAccess(book.id)).length;}
- coverImage(id:string){if(id==='tawanda-story')return '/covers/the-last-ordinary-moment.jpeg';if(id==='debt-ocean')return '/books/debt-deeper-than-ocean/cover.jpg';if(id==='gold-diamonds')return '/covers/in-search-of-gold.svg';return '';}
+ coverImage(id:string){return storyCoverUrl(id);}
  hasText(id:string){return !!BOOK_TEXTS[id];}
  hasAudio(id:string){return !!BOOK_TEXTS[id];}
  hasPictures(id:string){return id==='tawanda-story'||id==='debt-ocean';}
