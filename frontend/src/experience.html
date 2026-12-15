@@ -3,16 +3,25 @@
 <div class="hero-copy"><div class="eyebrow"><span></span> ZIMBABWE FIRST. AFRICAN STORIES FOR CURIOUS YOUNG READERS.</div><p class="brand-tagline">Where African Stories Come Alive</p><h1>Big worlds begin<br>with <em>our stories.</em></h1><p>UbuntuStories brings children exciting adventures, African heritage, life lessons and room to dream.</p><div class="actions"><a class="primary" routerLink="/explore">Find your next story <span>&rarr;</span></a><a class="text-link" routerLink="/story/if-only-i-had-known">Explore the featured story &rarr;</a></div><div class="hero-note"><span class="small-sun" aria-hidden="true">&#10022;</span> English first &middot; Shona and Ndebele planned</div></div>
 <div class="hero-art"><img src="/landscape.svg" alt="Illustrated homestead and acacia trees in a warm African landscape"><app-story-backdrop></app-story-backdrop><div class="art-label"><span>UBUNTUSTORIES</span><strong>Where every story<br>opens a new world.</strong><small>Zimbabwe first &middot; stories for every curious child</small></div><span class="art-corner">01 / LET IMAGINATION LEAD</span></div>
 </section>
-<section class="formats" aria-label="Story formats"><a routerLink="/explore"><span aria-hidden="true">&#9638;</span><div><strong>Read a world</strong><small>Digital stories &middot; print planned</small></div><b>&rarr;</b></a><a routerLink="/audio"><span aria-hidden="true">&#9835;</span><div><strong>Hear a voice</strong><small>Browser-narrated audio editions</small></div><b>&rarr;</b></a><a routerLink="/animation"><span aria-hidden="true">&#10022;</span><div><strong>Watch it unfold</strong><small>Animated story preview</small></div><b>&rarr;</b></a><a routerLink="/learning"><span aria-hidden="true">&#10022;</span><div><strong>Grow with stories</strong><small>Reading, heritage and discovery</small></div><b>&rarr;</b></a></section>
 }
 @if(section()==='home'||section()==='explore'||section()==='library'){
 <section class="collection">
-<div class="section-heading"><div><div class="eyebrow">{{section()=== 'library'?'YOUR PURCHASES & MEMBERSHIP':'A LITTLE DISCOVERY GOES A LONG WAY'}}</div><h2>{{section()=== 'library'?'Your books are waiting.':section()=== 'explore'?'Find a story that finds you.':'Your next chapter starts here.'}}</h2></div>@if(section()==='home'){<a class="text-link" routerLink="/explore">Explore all books </a>}</div>
-@if(section()!=='home'){<label class="search"><span>?</span><input type="search" [value]="store.query()" (input)="search($event)" placeholder="Search stories, themes, or keywords" aria-label="Search stories"></label>}
-<div class="collection-status"><span>{{section()==='library'?'Your account purchases and membership':store.status()}}</span>@if(section()!=='library'){<button (click)="store.refresh()">Retry connection </button>}</div>
-<div class="cards">@for(story of filtered();track story.id){<article class="story-card"><a class="cover cover-art-card" [class]="'cover cover-art-card '+story.theme" [routerLink]="['/story',story.slug]" [attr.aria-label]="story.title+' book cover'">@if(store.coverImage(story.id)){<img class="cover-art-image" [src]="store.coverImage(story.id)" [alt]="('Illustrated cover of '+story.title)">}@else{<div class="cover-art-fallback"><span>UbuntuStories</span><strong>{{story.title}}</strong></div>}@if(!store.coverImage(story.id)){<div class="cover-art-title"><small>UbuntuStories</small><h3>{{story.title}}</h3><span>STORIES TO SPARK IMAGINATION</span></div>}</a><div class="card-info"><div><span class="tag">{{story.tag}}</span><h3><a [routerLink]="['/story',story.slug]">{{story.title}}</a></h3><small>{{story.id==='tawanda-story'?'20 illustrated pages � 2-page preview':story.id==='debt-ocean'?'17 pages � picture, text & audio':story.id==='gold-diamonds'?'Page 1 preview � more pages needed':'Published catalogue entry'}}</small>@if(story.id==='tawanda-story'){<div class="card-buy-row">@if(store.hasAccess(story.id)){<a class="text-link" [routerLink]="['/read',story.slug]">Read full book</a>}@else{<span>Price to be announced</span><button class="add-cart" (click)="store.addToCart(story.id)">Add to cart</button>}</div>}</div><button class="save" [class.saved]="store.saved().includes(story.id)" (click)="store.toggle(story.id)" [attr.aria-label]="(store.saved().includes(story.id)?'Remove ':'Save ')+story.title" [attr.aria-pressed]="store.saved().includes(story.id)">{{store.saved().includes(story.id)?'�':'+'}}</button></div></article>}@empty{<div class="empty"><h3>{{section()==='library'?'No books unlocked yet.':'No matching stories yet.'}}</h3><p>{{section()==='library'?'Your purchases will appear here after you sign in.':'Try another title or theme.'}}</p><a routerLink="/explore" class="primary">Explore books</a></div>}</div>
+<div class="section-heading"><div><div class="eyebrow">{{section()=== 'library'?'YOUR PURCHASES & MEMBERSHIP':'A LITTLE DISCOVERY GOES A LONG WAY'}}</div><h2>{{section()=== 'library'?'Your books are waiting.':section()=== 'explore'?'Find a story that finds you.':'Your next chapter starts here.'}}</h2></div>@if(section()==='home'){<a class="text-link" routerLink="/explore">Explore all books →</a>}</div>
+@if(section()!=='home'){<label class="search"><span aria-hidden="true">&#9906;</span><input type="search" [value]="store.query()" (input)="search($event)" placeholder="Search stories, themes, or keywords" aria-label="Search stories"></label>}
+@if(section()==='explore'){
+  <div class="book-theme-filters" role="group" aria-label="Browse by theme">
+    <button type="button" [attr.aria-pressed]="!themeFilter()" (click)="themeFilter.set('')">All stories</button>
+    @for(theme of themes(); track theme){<button type="button" [attr.aria-pressed]="themeFilter()===theme" (click)="themeFilter.set(theme)">{{theme}}</button>}
+  </div>
+}
+@if(section()!=='library' && store.status().startsWith('The catalogue is unavailable')){
+  <div class="collection-status" role="status"><span>{{store.status()}}</span><button type="button" (click)="store.refresh()">Retry connection &rarr;</button></div>
+}
+<div class="cards">@for(story of filtered();track story.id){<article class="story-card"><a class="cover cover-art-card" [class]="'cover cover-art-card '+story.theme" [routerLink]="['/story',story.slug]" [attr.aria-label]="story.title+' book cover'">@if(store.coverImage(story.id)){<img class="cover-art-image" [src]="store.coverImage(story.id)" [alt]="('Illustrated cover of '+story.title)">}@else{<div class="cover-art-fallback"><span>UbuntuStories</span><strong>{{story.title}}</strong></div>}@if(!store.coverImage(story.id)){<div class="cover-art-title"><small>UbuntuStories</small><h3>{{story.title}}</h3><span>STORIES TO SPARK IMAGINATION</span></div>}</a><div class="card-info"><div><span class="tag">{{story.tag}}</span><h3><a [routerLink]="['/story',story.slug]">{{story.title}}</a></h3><small>{{story.editionDescription}}</small><div class="card-buy-row"><a class="text-link" [routerLink]="['/story',story.slug]">View story &rarr;</a></div></div><button class="save" [class.saved]="store.saved().includes(story.id)" (click)="store.toggle(story.id)" [attr.aria-label]="(store.saved().includes(story.id)?'Remove ':'Save ')+story.title" [attr.aria-pressed]="store.saved().includes(story.id)">{{store.saved().includes(story.id)?'✓':'+'}}</button></div></article>}@empty{<div class="empty"><h3>{{section()==='library'?'No books unlocked yet.':'No matching stories yet.'}}</h3><p>{{section()==='library'?'Your purchases will appear here after you sign in.':'Try another title or theme.'}}</p><a routerLink="/explore" class="primary">Explore books</a></div>}</div>
 </section>
-@if(section()==='home'){<section class="mission"><div class="eyebrow">OUR VISION &amp; MISSION</div><h2>Inspire curious, confident readers.<br><em>Help every child imagine more.</em></h2><p>We create stories that entertain, teach, preserve culture and invite children to dream. We want every child to see themselves in a story and discover the beauty and possibility of the wider world.</p><div class="value-list" aria-label="Our values"><span>Imagination</span><span>African identity</span><span>Learning</span><span>Inclusion</span><span>Curiosity</span><span>Courage, kindness and friendship</span></div><span class="mission-mark" aria-hidden="true">&#10022;</span></section>}
+@if(section()==='home'){
+<section class="formats" aria-label="Story formats"><a routerLink="/explore"><span aria-hidden="true">&#9638;</span><div><strong>Read a world</strong><small>Digital stories &middot; print planned</small></div><b>&rarr;</b></a><a routerLink="/audio"><span aria-hidden="true">&#9835;</span><div><strong>Hear a voice</strong><small>Browser-narrated audio editions</small></div><b>&rarr;</b></a><a routerLink="/animation"><span aria-hidden="true">&#10022;</span><div><strong>Watch it unfold</strong><small>Animated story preview</small></div><b>&rarr;</b></a><a routerLink="/learning"><span aria-hidden="true">&#10022;</span><div><strong>Grow with stories</strong><small>Reading, heritage and discovery</small></div><b>&rarr;</b></a></section>
+<section class="mission"><div class="eyebrow">OUR VISION &amp; MISSION</div><h2>Inspire curious, confident readers.<br><em>Help every child imagine more.</em></h2><p>We create stories that entertain, teach, preserve culture and invite children to dream. We want every child to see themselves in a story and discover the beauty and possibility of the wider world.</p><div class="value-list" aria-label="Our values"><span>Imagination</span><span>African identity</span><span>Learning</span><span>Inclusion</span><span>Curiosity</span><span>Courage, kindness and friendship</span></div><span class="mission-mark" aria-hidden="true">&#10022;</span></section>}
 }
 @if(section()==='cart'){
 <section class="commerce-page"><div class="eyebrow">YOUR CART</div><h1>Books you chose.</h1><p class="commerce-intro">Review your cart. Checkout will be available once payment setup is complete.</p>
@@ -23,38 +32,145 @@
 <section class="commerce-page membership-page"><div class="eyebrow">UbuntuStories MEMBERSHIP</div><h1>One membership.<br><em>A whole library.</em></h1><p class="commerce-intro">Subscriptions will open full-book access across the published catalogue.</p><div class="availability"><strong>Membership checkout is being prepared</strong><p>We are connecting payment processing and subscription management. No plan will activate and no payment will be taken until checkout is live.</p></div><a class="secondary" routerLink="/account">Create an account or sign in</a></section>
 }
 @if(section()==='story'){
-<section class="detail"><a routerLink="/explore" class="text-link"> Back to books</a><div class="detail-grid"><div [class]="'cover detail-cover '+selected().theme">@if(store.coverImage(selected().id)){<img class="cover-art-image" [src]="store.coverImage(selected().id)" [alt]="('Illustrated cover of '+selected().title)">}@else{<div class="cover-art-fallback"><span>UbuntuStories</span><strong>{{selected().title}}</strong></div>}@if(!store.coverImage(selected().id)){<div class="cover-art-title"><small>UbuntuStories</small><h3>{{selected().title}}</h3><span>{{selected().tag}}</span></div>}</div><div><div class="eyebrow">{{selected().tag}}</div><h1>{{selected().title}}</h1><p class="lead">{{selected().synopsis}}</p><div class="pills"><span>Digital storybook</span><span>{{selected().id==='tawanda-story'?'Preview available':selected().id==='debt-ocean'?'Preview available':selected().id==='gold-diamonds'?'Page 1 preview':'Coming soon'}}</span></div>
-@if(selected().id==='tawanda-story'){
-<div class="preview-note"><strong>Read a preview first</strong><p>Read the opening two illustrated pages for free. The full 20-page story stays available only after a verified purchase or active membership.</p></div>
-<div class="detail-actions"><a class="secondary" [routerLink]="['/read',selected().slug]" (click)="store.turn(2)">Read free preview</a>@if(store.hasAccess(selected().id)){<a class="primary" [routerLink]="['/read',selected().slug]">Read full book</a>}@else{<button class="primary" (click)="store.addToCart(selected().id)">Add to cart � Price to be announced</button><a class="text-link subscribe-alternative" routerLink="/membership">Or subscribe for the whole library </a>}</div>
-}@else if(selected().id==='debt-ocean'){
-<div class="preview-note"><strong>Read the first two pages free</strong><p>This 17-page illustrated edition has been added from the supplied book, with a text-only edition and audio edition alongside it. Open the free picture or text preview, or unlock all 17 pages after a verified purchase or active membership.</p></div>
-<div class="detail-actions"><a class="secondary" [routerLink]="['/read',selected().slug]" (click)="store.turn(1)">Read free preview</a>@if(store.hasAccess(selected().id)){<a class="primary" [routerLink]="['/read',selected().slug]">Read full book</a>}@else{<button class="primary" (click)="store.addToCart(selected().id)">Add to cart � Price to be announced</button><a class="text-link subscribe-alternative" routerLink="/membership">Or subscribe for the whole library </a>}</div>}@else if(selected().id==='gold-diamonds'){<div class="preview-note"><strong>Page 1 preview</strong><p>There was once a peaceful village where people lived simple but happy lives. A traveler told them about mountains filled with gold. The villagers left their homes and fields in search of treasure. As they went farther, they lost time with family, meaningful friendships, peace and contentment, and the joy of simple blessings. The closer they got to gold, the further they drifted from happiness.</p></div><div class="availability"><strong>More pages needed</strong><p>Page 1 is available as a preview. The remaining pages have not been supplied.</p></div>}@else{<div class="availability"><strong>Unavailable</strong><p>This title is not currently available.</p></div>}
-<button class="secondary" (click)="store.toggle(selected().id)">{{store.saved().includes(selected().id)?'Saved to reading list':'Save to reading list'}}</button><div class="format-list">
-@if(store.canReadPictures(selected().id)){<div><strong>Illustrated edition</strong><a [routerLink]="['/read',selected().slug]">Open picture book </a></div>}
-@if(store.hasText(selected().id)){<div><strong>Text-only edition</strong><a [routerLink]="['/read',selected().slug,'text']">Open text book </a></div>}
-@if(store.hasAudio(selected().id)){<div><strong>Audio edition</strong><a [routerLink]="['/audio',selected().id]">Listen now </a></div>}
-@if(selected().id==='tawanda-story'){<div><strong>Animated adaptation</strong><a routerLink="/animation">Watch preview </a></div>}
-</div></div></div></section>
+  @if(detailStory(); as book){
+    <section class="book-detail" aria-labelledby="book-title">
+      <nav class="book-breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/explore">All books</a><span aria-hidden="true">/</span><span aria-current="page">{{book.title}}</span>
+      </nav>
+
+      <div class="book-intro">
+        <figure class="book-jacket">
+          <img [src]="store.coverImage(book.id)" [alt]="'Illustrated cover of '+book.title" width="720" height="1080" fetchpriority="high">
+        </figure>
+        <div class="book-summary">
+          <p class="eyebrow book-imprint">UBUNTUSTORIES &middot; STORYBOOK</p>
+          <h1 id="book-title">{{book.title}}</h1>
+          @if(book.author){<p class="book-author">By {{book.author}}</p>}
+          <span class="tag">{{book.tag}}</span>
+          <p class="book-synopsis">{{book.synopsis}}</p>
+          <div class="book-primary-actions">
+            @if(book.id==='tawanda-story'){
+              <a class="primary" [routerLink]="['/read',book.slug]" [queryParams]="{preview:1}" (click)="store.turn(2)">Read free preview <span aria-hidden="true">&rarr;</span></a>
+            }@else{
+              <a class="primary" [routerLink]="['/read',book.slug,'text']" [queryParams]="{preview:1}" (click)="store.turn(1)">Read free preview <span aria-hidden="true">&rarr;</span></a>
+            }
+            <button class="secondary" type="button" (click)="store.toggle(book.id)" [attr.aria-pressed]="store.saved().includes(book.id)">
+              {{store.saved().includes(book.id)?'Saved to reading list':'Save to reading list'}}
+            </button>
+          </div>
+          <p class="book-preview-note">{{book.previewDescription}}</p>
+          @if(book.hasIllustrated && book.contentReady && !store.hasAccess(book.id)){
+            <div class="book-purchase-note">
+              <button type="button" class="text-link" (click)="store.addToCart(book.id)">{{store.cart().includes(book.id)?'Added to cart':'Add to cart'}}</button>
+              @if(store.cart().includes(book.id)){<a class="text-link" routerLink="/cart">View cart &rarr;</a>}
+              <span>Checkout is not open yet.</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <section class="book-formats" aria-labelledby="book-formats-title">
+        <div class="eyebrow">FIND YOUR WAY INTO THE STORY</div>
+        <h2 id="book-formats-title">Read, listen, or watch</h2>
+        <div class="book-format-grid">
+          <article class="book-format">
+            <div class="book-format-label"><h3>Read</h3><span class="book-status">Available</span></div>
+            <p>{{book.readDescription}}</p>
+            <ul>
+              @if(book.id==='tawanda-story'){
+                @if(store.hasAccess(book.id)){
+                  <li><a [routerLink]="['/read',book.slug]" (click)="store.turn(1)">Read full illustrated book <span aria-hidden="true">&rarr;</span></a></li>
+                }
+                <li><a [routerLink]="['/read',book.slug]" [queryParams]="{preview:1}" (click)="store.turn(2)">Open illustrated preview <span aria-hidden="true">&rarr;</span></a></li>
+              }
+              <li><a [routerLink]="['/read',book.slug,'text']" [queryParams]="{preview:1}" (click)="store.turn(book.id==='tawanda-story'?2:1)">Open text preview <span aria-hidden="true">&rarr;</span></a></li>
+            </ul>
+          </article>
+          <article class="book-format">
+            <div class="book-format-label"><h3>Listen</h3><span class="book-status" [class.unavailable]="!store.hasAudio(book.id)">{{store.hasAudio(book.id)?'Free preview':'Not available'}}</span></div>
+            @if(store.hasAudio(book.id)){
+              <p>Listen to the opening passages with a browser voice.</p>
+              <a [routerLink]="['/audio',book.id]" [queryParams]="{preview:1}">Listen to the preview <span aria-hidden="true">&rarr;</span></a>
+            }@else{
+              <p>There is no audio edition for this title yet.</p>
+            }
+          </article>
+          <article class="book-format">
+            <div class="book-format-label"><h3>Watch</h3><span class="book-status" [class.unavailable]="!book.hasAnimation">{{book.hasAnimation?'Free preview':'Not available'}}</span></div>
+            @if(book.hasAnimation){
+              <p>See how Tawanda’s story is told in a 2D cartoon preview.</p>
+              <a routerLink="/animation">Watch the animation preview <span aria-hidden="true">&rarr;</span></a>
+            }@else{
+              <p>There is no animation for this title yet.</p>
+            }
+          </article>
+        </div>
+      </section>
+
+      <section class="book-about" aria-labelledby="book-about-title">
+        <h2 id="book-about-title">About this story</h2>
+        <dl>
+          <div><dt>Language</dt><dd>English</dd></div>
+          <div><dt>Theme</dt><dd>{{book.tag}}</dd></div>
+          <div><dt>Edition</dt><dd>{{book.editionDescription}}</dd></div>
+        </dl>
+      </section>
+
+      @if(store.all().length>1){
+      <section class="book-related" aria-labelledby="book-related-title">
+        <div class="book-related-heading"><h2 id="book-related-title">More stories from UbuntuStories</h2><a class="text-link" routerLink="/explore">Browse all books &rarr;</a></div>
+        <ul>
+          @for(related of store.all(); track related.id){
+            @if(related.id!==book.id){
+              <li><a [routerLink]="['/story',related.slug]"><img [src]="store.coverImage(related.id)" alt="" width="72" height="108" loading="lazy"><span><strong>{{related.title}}</strong><small>{{related.tag}}</small></span></a></li>
+            }
+          }
+        </ul>
+      </section>
+      }
+    </section>
+  }@else{
+    <section class="coming"><h1>Story not found</h1><p>Find another story in the UbuntuStories catalogue.</p><a routerLink="/explore" class="primary">Browse books</a></section>
+  }
 }
 @if(section()==='read'){
-<section class="reader">
-<div class="reader-toolbar"><a [routerLink]="['/story',selected().slug]"> Story details</a><span>{{store.hasAccess(selected().id)?'FULL BOOK � ':'FREE PREVIEW'}}</span><div>@if(store.canReadPictures(selected().id)){<button type="button" [class.active]="mode()==='picture'" (click)="setMode('picture')">Picture</button>}@if(store.hasText(selected().id)){<button type="button" [class.active]="mode()==='text'" (click)="setMode('text')">Text only</button>}<button (click)="font.set(18)" aria-label="Smaller reading text">A-</button><button (click)="font.set(25)" aria-label="Larger reading text">A+</button></div></div>
-@if(mode()==='text'||!store.canReadPictures(selected().id)){
-<article class="reading-page" [style.font-size.px]="font()"><div class="eyebrow">TEXT-ONLY EDITION � PAGE {{store.page()}} OF {{store.pageCount(selected().id)}}</div><h1>{{textPage()?.heading||selected().title}}</h1><div class="reader-divider">?</div>@for(paragraph of (textPage()?.paragraphs??[]);track $index){<p>{{paragraph}}</p>}@if(textPage()?.quote){<blockquote>{{textPage()?.quote}}</blockquote>}<p class="excerpt-note">{{store.textBook(selected().id)?.source}}</p>@if(selected().id==='gold-diamonds'){<p class="excerpt-note">{{goldNote()}}</p>}</article>
-}@else if(selected().id==='debt-ocean'){
-<article class="book-page"><img crossorigin="use-credentials" [src]="store.debtPageUrl(store.page())" [alt]="'Illustrated page '+store.page()+' of The Debt Deeper Than an Ocean'"><p>{{store.hasAccess(selected().id)?'Full illustrated edition':'Free preview'}} � Page {{store.page()}} of {{store.hasAccess(selected().id)?17:2}}</p></article>
-}@else{
-<article class="book-page"><img crossorigin="use-credentials" [src]="store.bookPageUrl(store.page())" [alt]="'Book page '+store.page()+' of The Last Ordinary Moment'"><p>{{store.hasAccess(selected().id)?'Full illustrated edition':'Free preview'}} � Page {{store.page()}} of {{store.pageCount(selected().id)}}</p></article>
-}
-@if(!store.hasAccess(selected().id)&&selected().id!=='gold-diamonds'){
-<div class="reader-upsell">@if(selected().id==='debt-ocean'){<a class="primary" routerLink="/cart" (click)="store.addToCart(selected().id)">Unlock all 17 pages � Price to be announced</a>}@else{<a class="primary" routerLink="/cart" (click)="store.addToCart(selected().id)">Add full book to cart � Price to be announced</a>}<a class="text-link" routerLink="/membership">View membership</a></div>
-}
-<div class="reader-pagination"><button class="secondary" [disabled]="store.page()<=minPage()" (click)="move(-1)"> Previous</button><span>@if(selected().id==='gold-diamonds'){Page 1 <small>of 1 supplied page</small>}@else if(!store.hasAccess(selected().id)){Preview page {{previewNumber()}} <small>of 2 free pages</small>}@else{Page {{store.page()}} <small>of {{store.pageCount(selected().id)}}</small>}</span><button class="primary" [disabled]="store.page()>=maxPage()" (click)="move(1)">Next </button></div>
-<p class="reader-note">Full-book access is checked against your account. Reading progress is saved on this device.</p></section>
+  @if(detailStory(); as book){
+    <section class="reader" aria-label="Story reader">
+      <div class="reader-toolbar">
+        <a [routerLink]="['/story',book.slug]">&larr; Story details</a>
+        <span>{{readerFull()?'FULL EDITION':'FREE PREVIEW'}}</span>
+        <div>
+          @if(store.canReadPictures(book.id)){<button type="button" [class.active]="mode()==='picture'" [attr.aria-pressed]="mode()==='picture'" (click)="setMode('picture')">Illustrated</button>}
+          @if(store.hasText(book.id)){<button type="button" [class.active]="mode()==='text'" [attr.aria-pressed]="mode()==='text'" (click)="setMode('text')">Text</button>}
+          @if(mode()==='text'){
+            <button type="button" (click)="font.set(18)" aria-label="Smaller reading text">A&minus;</button>
+            <button type="button" (click)="font.set(25)" aria-label="Larger reading text">A+</button>
+          }
+        </div>
+      </div>
+      @if(mode()==='picture'){
+        <article class="book-page"><img crossorigin="use-credentials" [src]="store.bookPageUrl(readerPage())" [alt]="'Illustrated page '+readerPage()+' of '+book.title"></article>
+      }@else if(textPage(); as passage){
+        <article class="reading-page" [style.font-size.px]="font()">
+          <div class="eyebrow">{{readerFull()?'TEXT EDITION':'TEXT PREVIEW'}}</div>
+          <h1>{{passage.heading||book.title}}</h1>
+          @for(paragraph of passage.paragraphs;track $index){<p>{{paragraph}}</p>}
+          @if(passage.quote){<blockquote>{{passage.quote}}</blockquote>}
+        </article>
+      }
+      <div class="reader-pagination">
+        <button type="button" class="secondary" [disabled]="readerPage()<=minPage()" (click)="move(-1)">&larr; Previous</button>
+        <span>{{readerFull()?'Page':'Preview page'}} {{readerPage()-minPage()+1}} <small>of {{maxPage()-minPage()+1}}</small></span>
+        <button type="button" class="primary" [disabled]="readerPage()>=maxPage()" (click)="move(1)">Next &rarr;</button>
+      </div>
+      <p class="reader-note">{{readerFull()?'Reading progress is saved on this device.':book.previewDescription}}</p>
+    </section>
+  }@else{
+    <section class="coming"><h1>Story not found</h1><p>Find another story in the UbuntuStories catalogue.</p><a routerLink="/explore" class="primary">Browse books</a></section>
+  }
 }
 @if(section()==='learning'){
-<section class="coming"><div class="eyebrow">UbuntuStories / {{section().toUpperCase()}}</div><div class="coming-symbol">{{section()==='audio'?'?':section()==='animation'?'?':'?'}}</div><h1>{{section()==='audio'?'Every voice has a world inside.':section()==='animation'?'Stories made to move you.':'Small stories. Big discoveries.'}}</h1><p>{{section()==='audio'?'Narrated stories and chapter-by-chapter listening are part of our next chapter. No audio has been published yet.':section()==='animation'?'Animated adaptations will bring these worlds to life. No films or episodes have been published yet.':'A space for families and educators to explore the values, questions and ideas within every story.'}}</p>@if(section()==='learning'){<div class="learning-card"><span class="tag">FAMILY CONVERSATION � SAMPLE ACTIVITY</span><h3>What does forgiveness make possible?</h3><p>After reading the sample, discuss: What changed for Tawanda? How did listening help his family? What is one kind action you could take today?</p><a routerLink="/read/if-only-i-had-known" class="text-link">Read together </a></div>}@else{<span class="coming-badge">In development</span>}<a routerLink="/explore" class="primary">Discover the book collection ?</a></section>
+<section class="coming"><div class="eyebrow">UbuntuStories / {{section().toUpperCase()}}</div><div class="coming-symbol">{{section()==='audio'?'?':section()==='animation'?'?':'?'}}</div><h1>{{section()==='audio'?'Every voice has a world inside.':section()==='animation'?'Stories made to move you.':'Small stories. Big discoveries.'}}</h1><p>{{section()==='audio'?'Narrated stories and chapter-by-chapter listening are part of our next chapter. No audio has been published yet.':section()==='animation'?'Animated adaptations will bring these worlds to life. No films or episodes have been published yet.':'A space for families and educators to explore the values, questions and ideas within every story.'}}</p>@if(section()==='learning'){<div class="learning-card"><span class="tag">FAMILY CONVERSATION · SAMPLE ACTIVITY</span><h3>What does forgiveness make possible?</h3><p>After reading the sample, discuss: What changed for Tawanda? How did listening help his family? What is one kind action you could take today?</p><a routerLink="/read/if-only-i-had-known" class="text-link">Read together →</a></div>}@else{<span class="coming-badge">In development</span>}<a routerLink="/explore" class="primary">Discover the book collection ?</a></section>
 }
 
 

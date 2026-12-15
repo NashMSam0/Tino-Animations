@@ -27,3 +27,57 @@
 
 
 .cover-art-card.gold{background:#f7f2df}.cover-art-card.gold .cover-art-image{background:transparent}
+
+/* Story details */
+.book-detail{max-width:1160px;margin:0 auto;padding:30px 6% 72px}
+.book-breadcrumb{order:initial;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:6px 11px;border:0;width:auto;margin:0 0 28px;color:#6d665d;font-size:.82rem;line-height:1.5}
+.book-breadcrumb a{padding:0;color:var(--wine);font-size:inherit;text-decoration:underline;text-underline-offset:3px}
+.book-intro{display:grid;grid-template-columns:minmax(200px,320px) minmax(0,1fr);gap:clamp(28px,6vw,92px);align-items:center}
+.book-jacket{margin:0;aspect-ratio:2/3;border-radius:10px;background:#302723;overflow:hidden;box-shadow:0 12px 32px #302b2530}
+.book-jacket img{display:block;width:100%;height:auto}
+.book-imprint{margin:0 0 12px}
+.book-summary h1{margin:0 0 12px;font:normal clamp(2.1rem,4.8vw,4.35rem)/1.04 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+.book-author{font-size:1rem;margin:0 0 16px;color:#62584d}
+.book-summary .tag{display:inline-block;background:#f0e6d9;color:#65383b;padding:6px 10px;border-radius:5px;font-weight:700;letter-spacing:.04em}
+.book-synopsis{max-width:55ch;margin:18px 0 22px;font-size:1.04rem;line-height:1.65}
+.book-primary-actions{display:flex;flex-wrap:wrap;gap:10px}
+.book-primary-actions :is(a,button){min-height:44px}
+.book-preview-note{margin:13px 0 0;font-size:.9rem;color:#6d665d;line-height:1.55}
+.book-detail h2{font:normal clamp(1.65rem,3vw,2.4rem)/1.15 Georgia,serif;margin:0 0 16px}
+.book-formats,.book-about,.book-related{margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.book-formats .eyebrow{margin-bottom:8px}
+.book-format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.book-format{padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:#fdfbf7}
+.book-format-label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.book-format h3{margin:0;font:normal 1.45rem Georgia,serif}
+.book-format p{line-height:1.55;color:#62584d;margin:12px 0}
+.book-format ul,.book-related ul{list-style:none;padding:0;margin:0}
+.book-format a{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:var(--wine);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.book-status{display:inline-block;border-radius:20px;background:#e6ede0;color:#36513c;padding:4px 9px;font-size:.72rem;font-weight:700}
+.book-status.unavailable{background:#f0e8de;color:#65584a}
+.book-about dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.book-about dl>div{border-left:2px solid var(--gold);padding:3px 0 3px 12px}
+.book-about dt{font-weight:700;margin-bottom:5px}
+.book-about dd{margin:0;color:#62584d;line-height:1.5}
+.book-related-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 12px;margin-bottom:8px}
+.book-related ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.book-related li>a{display:flex;align-items:center;gap:14px;border:1px solid var(--line);padding:10px 12px;border-radius:8px;background:#fdfbf7}
+.book-related img{height:66px;width:44px;border-radius:3px;flex:none}
+.book-related strong,.book-related small{display:block;line-height:1.4}
+.book-related small{color:#62584d;margin-top:4px}
+.book-theme-filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.book-theme-filters button{border:1px solid var(--line);border-radius:20px;padding:9px 14px;color:var(--wine);background:#fffdf8;min-height:40px}
+.book-theme-filters button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fffdf8}
+@media(max-width:720px){
+.book-detail{padding:20px 5% 46px}
+.book-breadcrumb{margin-bottom:18px}
+.book-intro{grid-template-columns:minmax(0,1fr);gap:20px}
+.book-jacket{width:min(60vw,220px);justify-self:center}
+.book-format-grid,.book-related ul{grid-template-columns:1fr}
+.book-about dl{grid-template-columns:1fr 1fr}
+.book-formats,.book-about,.book-related{margin-top:30px}
+}
+@media(max-width:380px){.book-primary-actions>*{width:100%}.book-about dl{grid-template-columns:1fr}}
+
+.book-purchase-note{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:10px;color:#6d665d;font-size:.86rem}
+.book-purchase-note .text-link{min-height:40px;display:inline-flex;align-items:center;padding:0}
