@@ -18,14 +18,14 @@ type StoryEdition = {
 const storyEditions: Readonly<Record<string, StoryEdition>> = {
  'tawanda-story': {
    author: 'Tinotenda Mutamiri', hasAnimation: true, hasIllustrated: true,
-   editionDescription: '20 illustrated pages',
+   editionDescription: '21 illustrated pages',
    previewDescription: 'Read two illustrated or text pages for free. Full illustrated access is checked against your account.',
    readDescription: 'Try the opening illustrated pages or read the same preview as text.',
  },
  'debt-ocean': {
-   author: 'Tinotenda Mutamiri', editionDescription: 'Text and audio previews',
-   previewDescription: 'The opening text and audio previews are available. The illustrated edition is still being prepared.',
-   readDescription: 'Read the first two text passages for free.',
+   author: 'Tinotenda Mutamiri', hasIllustrated: true, editionDescription: '17 illustrated pages',
+   previewDescription: 'Read two illustrated or text pages for free. Full access is checked against your account.',
+   readDescription: 'Read the opening pages free, in the illustrated or text edition.',
  },
  'gold-diamonds': {
    editionDescription: 'One-page text preview',
@@ -35,7 +35,7 @@ const storyEditions: Readonly<Record<string, StoryEdition>> = {
 };
 
  const providedStories:Story[] = [
- {id:'tawanda-story',slug:'if-only-i-had-known',title:'The Last Ordinary Moment',synopsis:'A journey back home. A family finding its way to forgiveness. And a reminder that the stories we inherit can change the lives we build.',theme:'earth',tag:'Family & belonging',sample:false,pageCount:20,contentReady:true},
+ {id:'tawanda-story',slug:'if-only-i-had-known',title:'The Last Ordinary Moment',synopsis:'A journey back home. A family finding its way to forgiveness. And a reminder that the stories we inherit can change the lives we build.',theme:'earth',tag:'Family & belonging',sample:false,pageCount:21,contentReady:true},
  {id:'debt-ocean',slug:'the-debt-deeper-than-an-ocean',title:'The Debt Deeper Than an Ocean',synopsis:'An illustrated story about Tawanda, a boy who learns that gratitude is a way of life. A story of honouring parents, kindness, honesty and the quiet sacrifices that carry a family forward.',theme:'ocean',tag:'Gratitude',sample:false,pageCount:17,contentReady:true},
  {id:'gold-diamonds',slug:'in-search-of-gold-we-lost-diamonds',title:'In Search of Gold, We Lost Diamonds',synopsis:'A peaceful village leaves home in pursuit of gold, only to discover that wealth can cost time with family, friendships, peace and the simple blessings that made life happy.',theme:'gold',tag:'Choices & consequences',sample:false,pageCount:1,contentReady:false}
 ];
@@ -56,8 +56,8 @@ const storyEditions: Readonly<Record<string, StoryEdition>> = {
  hasAudio(id:string){return !!BOOK_TEXTS[id];}
  hasPictures(id:string){return storyEditions[id]?.hasIllustrated===true;}
  canReadPictures(id:string){return this.hasPictures(id);}
- bookPageUrl(page:number){return this.api.apiBase+'/media/if-only-i-had-known/pages/'+page;}
- turn(page:number){const safe=Math.max(1,Math.min(20,page));this.page.set(safe);this.persist('tino.page',safe);}
+ bookPageUrl(slug:string,page:number){return this.api.apiBase+'/media/'+encodeURIComponent(slug)+'/pages/'+page;}
+ turn(page:number){const safe=Math.max(1,Math.min(21,page));this.page.set(safe);this.persist('tino.page',safe);}
 }
 @Component({selector:'app-experience',standalone:true,imports:[RouterLink,StoryBackdrop],templateUrl:'./experience.html'})
 class Experience {
