@@ -49,7 +49,7 @@ const storyEditions: Readonly<Record<string, StoryEdition>> = {
  toggle(id:string){this.saved.update(items=>items.includes(id)?items.filter(value=>value!==id):[...items,id]);this.persist('tino.saved',this.saved());}
  addToCart(id:string){const book=this.all().find(item=>item.id===id);if(!book||book.contentReady===false||this.hasAccess(id)){this.notice.set('This title is not available for purchase yet.');return;}if(!this.cart().includes(id)){this.cart.update(items=>[...items,id]);this.persist('tino.cart',this.cart());}}
  removeFromCart(id:string){this.cart.update(items=>items.filter(item=>item!==id));this.persist('tino.cart',this.cart());}
- hasAccess(id:string){return this.entitlements().includes(id);}
+ hasAccess(id:string){return this.entitlements().includes(id)||(this.api.user()?.isAdministrator===true&&storyEditions[id]?.hasIllustrated===true);}
  accessibleCount(){return this.all().filter(book=>this.hasAccess(book.id)).length;}
  coverImage(id:string){return storyCoverUrl(id);}
  hasText(id:string){return !!BOOK_TEXTS[id];}

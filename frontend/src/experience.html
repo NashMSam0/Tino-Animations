@@ -147,6 +147,11 @@
       <div class="reader-toolbar">
         <a [routerLink]="['/story',book.slug]">&larr; Story details</a>
         <span>{{readerFull()?'FULL EDITION':'FREE PREVIEW'}}</span>
+        @if(explicitPreview() && book.hasIllustrated && store.hasAccess(book.id)){
+          <a class="text-link" [routerLink]="['/read',book.slug]" (click)="store.turn(1)">Read full book &rarr;</a>
+        }@else if(book.hasIllustrated && !store.api.user() && store.api.sessionChecked()){
+          <a class="text-link" routerLink="/account">Sign in for full access &rarr;</a>
+        }
         <div>
           @if(store.canReadPictures(book.id)){<button type="button" [class.active]="mode()==='picture'" [attr.aria-pressed]="mode()==='picture'" (click)="setMode('picture')">Illustrated</button>}
           @if(store.hasText(book.id)){<button type="button" [class.active]="mode()==='text'" [attr.aria-pressed]="mode()==='text'" (click)="setMode('text')">Text</button>}
