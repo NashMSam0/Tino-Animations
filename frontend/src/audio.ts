@@ -23,7 +23,7 @@ export class Audio implements OnDestroy {
   books=Object.values(BOOK_TEXTS);
   fullTexts=signal<Record<string,TextBook>>({});
   bookId=signal(this.books[0].id);
-  book=computed(()=>this.fullTexts()[this.bookId()]??BOOK_TEXTS[this.bookId()]??this.books[0]);
+  book=computed(()=>(!this.previewOnly()?this.fullTexts()[this.bookId()]:undefined)??BOOK_TEXTS[this.bookId()]??this.books[0]);
   cover=computed(()=>storyCoverUrl(this.bookId()));
   chapters=computed(()=>this.book().chapters);
   passages=computed<Passage[]>(()=>this.book().pages.map((page,index)=>{
@@ -36,9 +36,16 @@ export class Audio implements OnDestroy {
   scene=computed(()=>this.passages()[Math.min(this.i(),this.passages().length-1)]??this.passages()[0]);
   items=computed(()=>this.passages().filter(passage=>passage.chapter===this.scene().chapter));
   private loadingBooks=new Set<string>();
+  private previewOnly=signal(false);
   gen=0;
 
   constructor(route:ActivatedRoute){
+    route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params=>{
+      this.previewOnly.set(params.get('preview')==='1');
+      this.pause();
+      this.i.set(Math.min(this.loadIndex(this.bookId()),this.passages().length-1));
+      this.notice.set('');
+    });
     route.paramMap.pipe(takeUntilDestroyed()).subscribe(params=>{
       const requested=params.get('slug');
       const id=requested&&BOOK_TEXTS[requested]?requested:this.books[0].id;
@@ -47,13 +54,13 @@ export class Audio implements OnDestroy {
       this.i.set(Math.min(this.loadIndex(id),this.passages().length-1));
       this.notice.set('');
     });
-    effect(()=>{const user=this.api.user();const id=this.bookId();if(!user){this.fullTexts.set({});this.loadingBooks.clear();this.notice.set('Free audio preview only. Sign in and purchase to unlock the complete narration.');return;}void this.loadFullBook(id);});
+    effect(()=>{const user=this.api.user();const id=this.bookId();if(this.previewOnly()||!user){this.fullTexts.set({});this.loadingBooks.clear();this.notice.set('Listen to the free audio preview.');return;}void this.loadFullBook(id);});
     try{const saved=localStorage.getItem('tino.audio.voiceStyle');if(saved==='woman'||saved==='man')this.voiceStyle.set(saved)}catch{}
     if(this.ok){this.load();speechSynthesis.addEventListener('voiceschanged',this.load)}
   }
 
   private loadIndex(id:string){try{const n=Number(localStorage.getItem('tino.audio.'+id+'.index'));if(Number.isInteger(n)&&n>=0)return n;}catch{}return 0;}
-  private async loadFullBook(id:string){const user=this.api.user();if(!user)return;const slug=id==='tawanda-story'?'if-only-i-had-known':id==='debt-ocean'?'the-debt-deeper-than-an-ocean':'';if(!slug)return;const key=user.id+':'+id;if(this.loadingBooks.has(key)||this.fullTexts()[id])return;this.loadingBooks.add(key);try{const entitlement=await this.api.entitlement(slug);if(!entitlement.hasAccess){this.notice.set('Free audio preview only. Purchase access to unlock the complete narration.');return;}const book=await this.api.fullText(slug);if(this.api.user()?.id!==user.id||this.bookId()!==id)return;this.fullTexts.update(items=>({...items,[id]:book}));this.i.set(Math.min(this.loadIndex(id),book.pages.length-1));this.notice.set('Full audio edition unlocked for this account.');}catch{this.notice.set('Listen to the free preview. Sign in and purchase to unlock the full audio edition.');}finally{this.loadingBooks.delete(key);}}
+  private async loadFullBook(id:string){const user=this.api.user();if(!user)return;const slug=id==='tawanda-story'?'if-only-i-had-known':id==='debt-ocean'?'the-debt-deeper-than-an-ocean':'';if(!slug)return;const key=user.id+':'+id;if(this.loadingBooks.has(key)||this.fullTexts()[id])return;this.loadingBooks.add(key);try{const entitlement=await this.api.entitlement(slug);if(!entitlement.hasAccess){this.notice.set('Listen to the free audio preview.');return;}const book=await this.api.fullText(slug);if(this.previewOnly()||this.api.user()?.id!==user.id||this.bookId()!==id)return;this.fullTexts.update(items=>({...items,[id]:book}));this.i.set(Math.min(this.loadIndex(id),book.pages.length-1));this.notice.set('Full audio edition unlocked for this account.');}catch{this.notice.set('Listen to the free audio preview.');}finally{this.loadingBooks.delete(key);}}
   private saveIndex(){try{localStorage.setItem('tino.audio.'+this.bookId()+'.index',String(this.i()))}catch{}}
   get ok(){return typeof window!=='undefined'&&'speechSynthesis'in window}
   load=()=>{const voices=speechSynthesis.getVoices();this.voices.set(voices);if(!this.voice()&&voices.length){const matching=voices.find(voice=>this.voiceFitsStyle(voice,this.voiceStyle()));this.voice.set(matching?.name||voices.find(voice=>voice.lang.toLowerCase().startsWith('en'))?.name||voices[0].name)}};
