@@ -13,13 +13,11 @@ namespace Tino.Api.Controllers;
 public sealed class BookMediaController(
     IStoryCatalogue catalogue,
     IBillingService billing,
-    TinoDbContext db,
-    IConfiguration configuration,
-    IHostEnvironment environment) : ControllerBase
+    TinoDbContext db) : ControllerBase
 {
     private static readonly IReadOnlyDictionary<string, int> PageCounts = new Dictionary<string, int>(StringComparer.Ordinal)
     {
-        ["if-only-i-had-known"] = 20,
+        ["if-only-i-had-known"] = 21,
         ["the-debt-deeper-than-an-ocean"] = 17
     };
 
@@ -44,10 +42,21 @@ public sealed class BookMediaController(
             if (!entitlement.HasAccess) return Forbid();
         }
 
-        var path = PrivateMediaPath(slug, "text.json");
-        if (!System.IO.File.Exists(path)) return NotFound();
+        await using var privateRead = await db.Database.BeginTransactionAsync(cancellationToken);
+        await SetMediaReaderAsync(userId, cancellationToken);
+        var edition = await db.Database.SqlQueryRaw<string>(
+                """
+                SELECT "Edition"::text AS "Value"
+                FROM catalogue."StoryTextEditions"
+                WHERE "StoryId" = {0}
+                """,
+                story.Id)
+            .SingleOrDefaultAsync(cancellationToken);
+        await privateRead.CommitAsync(cancellationToken);
+        if (edition is null) return NotFound();
+
         Response.Headers.CacheControl = "private, no-store";
-        return PhysicalFile(path, "application/json");
+        return Content(edition, "application/json");
     }
 
     /// <summary>Serve a preview page or an entitlement-protected full-book page.</summary>
@@ -116,16 +125,10 @@ public sealed class BookMediaController(
         return File(imageBytes, "image/jpeg", enableRangeProcessing: true);
     }
 
-    private string PrivateMediaPath(string slug, params string[] segments)
-    {
-        var configuredRoot = configuration["BookMedia:RootPath"];
-        var root = Path.GetFullPath(string.IsNullOrWhiteSpace(configuredRoot)
-            ? Path.Combine(environment.ContentRootPath, "BookMedia")
-            : configuredRoot);
-        var path = Path.GetFullPath(Path.Combine([root, slug, .. segments]));
-        if (!path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Configured media path escaped the private media root.");
-        return path;
-    }
+    private Task<int> SetMediaReaderAsync(string userId, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT set_config('tino.media_user_id', {userId}, true)",
+            cancellationToken);
+
 }
 
