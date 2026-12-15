@@ -49,8 +49,10 @@
           <span class="tag">{{book.tag}}</span>
           <p class="book-synopsis">{{book.synopsis}}</p>
           <div class="book-primary-actions">
-            @if(book.id==='tawanda-story'){
-              <a class="primary" [routerLink]="['/read',book.slug]" [queryParams]="{preview:1}" (click)="store.turn(2)">Read free preview <span aria-hidden="true">&rarr;</span></a>
+            @if(book.hasIllustrated && store.hasAccess(book.id)){
+              <a class="primary" [routerLink]="['/read',book.slug]" (click)="store.turn(1)">Read full book <span aria-hidden="true">&rarr;</span></a>
+            }@else if(book.hasIllustrated){
+              <a class="primary" [routerLink]="['/read',book.slug]" [queryParams]="{preview:1}" (click)="store.turn(book.id==='tawanda-story'?2:1)">Read free preview <span aria-hidden="true">&rarr;</span></a>
             }@else{
               <a class="primary" [routerLink]="['/read',book.slug,'text']" [queryParams]="{preview:1}" (click)="store.turn(1)">Read free preview <span aria-hidden="true">&rarr;</span></a>
             }
@@ -77,11 +79,14 @@
             <div class="book-format-label"><h3>Read</h3><span class="book-status">Available</span></div>
             <p>{{book.readDescription}}</p>
             <ul>
-              @if(book.id==='tawanda-story'){
+              @if(book.hasIllustrated){
                 @if(store.hasAccess(book.id)){
                   <li><a [routerLink]="['/read',book.slug]" (click)="store.turn(1)">Read full illustrated book <span aria-hidden="true">&rarr;</span></a></li>
                 }
-                <li><a [routerLink]="['/read',book.slug]" [queryParams]="{preview:1}" (click)="store.turn(2)">Open illustrated preview <span aria-hidden="true">&rarr;</span></a></li>
+                <li><a [routerLink]="['/read',book.slug]" [queryParams]="{preview:1}" (click)="store.turn(book.id==='tawanda-story'?2:1)">Open illustrated preview <span aria-hidden="true">&rarr;</span></a></li>
+              }
+              @if(store.fullTexts()[book.id]){
+                <li><a [routerLink]="['/read',book.slug,'text']" (click)="store.turn(1)">Read full text edition <span aria-hidden="true">&rarr;</span></a></li>
               }
               <li><a [routerLink]="['/read',book.slug,'text']" [queryParams]="{preview:1}" (click)="store.turn(book.id==='tawanda-story'?2:1)">Open text preview <span aria-hidden="true">&rarr;</span></a></li>
             </ul>
@@ -90,6 +95,9 @@
             <div class="book-format-label"><h3>Listen</h3><span class="book-status" [class.unavailable]="!store.hasAudio(book.id)">{{store.hasAudio(book.id)?'Free preview':'Not available'}}</span></div>
             @if(store.hasAudio(book.id)){
               <p>Listen to the opening passages with a browser voice.</p>
+              @if(store.fullTexts()[book.id]){
+                <div><a [routerLink]="['/audio',book.id]">Listen to the full book <span aria-hidden="true">&rarr;</span></a></div>
+              }
               <a [routerLink]="['/audio',book.id]" [queryParams]="{preview:1}">Listen to the preview <span aria-hidden="true">&rarr;</span></a>
             }@else{
               <p>There is no audio edition for this title yet.</p>
@@ -149,7 +157,7 @@
         </div>
       </div>
       @if(mode()==='picture'){
-        <article class="book-page"><img crossorigin="use-credentials" [src]="store.bookPageUrl(readerPage())" [alt]="'Illustrated page '+readerPage()+' of '+book.title"></article>
+        <article class="book-page"><img crossorigin="use-credentials" [src]="store.bookPageUrl(book.slug,readerPage())" [alt]="'Illustrated page '+readerPage()+' of '+book.title"></article>
       }@else if(textPage(); as passage){
         <article class="reading-page" [style.font-size.px]="font()">
           <div class="eyebrow">{{readerFull()?'TEXT EDITION':'TEXT PREVIEW'}}</div>
