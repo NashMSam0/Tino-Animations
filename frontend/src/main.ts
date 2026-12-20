@@ -1,3 +1,5 @@
+import { DOCUMENT } from '@angular/common';
+import { updateSearchMetadata } from './search-metadata.js';
 import {Audio} from './audio.js';
 import {Animation} from './animation.js';
 import {BOOK_TEXTS, TextBook, TextPage} from './book-text.generated.js';
@@ -143,7 +145,7 @@ class Account {
 <footer><a class="footer-brand" routerLink="/">UbuntuStories</a><p>Where African Stories Come Alive</p><span>Zimbabwe first &middot; African stories for curious young readers</span></footer>
 @if(store.notice()){<div class="toast" role="status">{{store.notice()}}<button (click)="store.notice.set('')" aria-label="Dismiss notification">x</button></div>}
 `})
-class App {store=inject(Stories);api=inject(TinoApi);router=inject(Router);path=signal(this.router.url);section=computed(()=>this.path().split(/[/?#]/)[1]);constructor(){void this.api.checkSession();this.router.events.pipe(takeUntilDestroyed()).subscribe(e=>{if(e instanceof NavigationEnd)this.path.set(e.urlAfterRedirects);});}}
+class App {doc=inject(DOCUMENT);store=inject(Stories);api=inject(TinoApi);router=inject(Router);path=signal(this.router.url);section=computed(()=>this.path().split(/[/?#]/)[1]);constructor(){void this.api.checkSession();this.router.events.pipe(takeUntilDestroyed()).subscribe(e=>{if(e instanceof NavigationEnd){this.path.set(e.urlAfterRedirects);updateSearchMetadata(this.doc,e.urlAfterRedirects);}});}}
 bootstrapApplication(App,{providers:[provideRouter([{path:'',component:Experience},{path:'explore',component:Experience},{path:'library',component:Experience},{path:'cart',component:Experience},{path:'membership',component:Experience},{path:'account',component:Account},{path:'story/:slug',component:Experience},{path:'read/:slug/:format',component:Experience},{path:'read/:slug',component:Experience},{path:'audio/:slug',component:Audio},{path:'audio',component:Audio},{path:'animation',component:Animation},{path:'learning',component:Experience},{path:'**',redirectTo:''}]),provideServiceWorker('ngsw-worker.js',{enabled:!isDevMode(),registrationStrategy:'registerWhenStable:30000'})]}).catch(console.error);
 
 
