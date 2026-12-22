@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "ng serve --host 127.0.0.1 --port 4200 --proxy-config proxy.conf.json",
-    "build": "ng build",
+    "build": "ng build && node scripts/build-search-pages.mjs",
     "check": "tsc --noEmit -p tsconfig.app.json",
     "build:preview": "node scripts/build-preview.mjs",
     "preview": "node scripts/serve-preview.mjs",
