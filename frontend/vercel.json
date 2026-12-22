@@ -6,6 +6,34 @@
       "destination": "https://tino-api-0s8c.onrender.com/api/v1/:path*"
     },
     {
+      "source": "/explore",
+      "destination": "/_public-pages/explore.html"
+    },
+    {
+      "source": "/story/if-only-i-had-known",
+      "destination": "/_public-pages/story-if-only-i-had-known.html"
+    },
+    {
+      "source": "/story/the-debt-deeper-than-an-ocean",
+      "destination": "/_public-pages/story-the-debt-deeper-than-an-ocean.html"
+    },
+    {
+      "source": "/story/in-search-of-gold-we-lost-diamonds",
+      "destination": "/_public-pages/story-in-search-of-gold-we-lost-diamonds.html"
+    },
+    {
+      "source": "/audio",
+      "destination": "/_public-pages/audio.html"
+    },
+    {
+      "source": "/animation",
+      "destination": "/_public-pages/animation.html"
+    },
+    {
+      "source": "/learning",
+      "destination": "/_public-pages/learning.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
@@ -29,5 +57,6 @@
         }
       ]
     }
-  ]
+  ],
+  "buildCommand": "npm run build"
 }
